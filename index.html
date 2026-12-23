@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Mesa pa Drois</title>
+<meta name="claude:search" content="Dois jogos de festa em português para jogar no celular. Em Letra Quente, cada pessoa tem 10 segundos para dizer uma palavra da categoria e travar a letra antes que a vela apague. Em Céu Aberto, uma pessoa dá uma pista e a outra arrasta o sol até o ponto secreto atrás das nuvens. Visual ilustrado em laranja e azul, com sons e animações.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f0651f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700;800&family=Grandstander:wght@700;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="inicio" class="tela">
+  <a class="porta quente" href="#letras">
+    <div class="pecas" aria-hidden="true"><i>B</i><i>O</i><i class="baixa">R</i><i>A</i></div>
+    <div class="mini-vela" aria-hidden="true"><b class="chama"></b><svg class="rosto" viewBox="0 0 60 40" aria-hidden="true"><g class="olhos"><circle cx="17" cy="13" r="5"/><circle cx="43" cy="13" r="5"/></g><path class="b-calma" d="M22 25q8 8 16 0"/><ellipse class="b-medo" cx="30" cy="29" rx="6" ry="7"/><path class="b-sono" d="M23 29h14"/></svg></div>
+    <h2>Letra Quente</h2>
+    <p>Diga a palavra, trave a letra e passe a vez em 10 segundos.</p>
+  </a>
+  <h1>Mesa pa Drois</h1>
+  <a class="porta ceu" href="#ceu">
+    <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g transform="translate(-60 0)"><circle cx="292" cy="74" r="58" fill="#ffe58a" opacity=".5"/><circle cx="292" cy="74" r="40" fill="#ffc928"/><path d="M286 58v7M308 58v7" stroke="#7a3200" stroke-width="5" stroke-linecap="round"/>
+      <g class="boia" fill="#fff"><circle cx="222" cy="96" r="26"/><circle cx="254" cy="88" r="34"/><circle cx="290" cy="104" r="24"/><rect x="198" y="94" width="116" height="30" rx="15"/></g></g>
+      <path d="M-300 160Q40 90 220 150T800 130V260H-300Z" fill="#e2a04a"/><path d="M-300 190Q100 140 260 176T800 170V260H-300Z" fill="#c4702f"/>
+    </svg>
+    <h2>Céu Aberto</h2>
+    <p>Dê uma pista. Quem ouve arrasta o sol até o ponto secreto.</p>
+  </a>
+</main>
+
+<main id="letras" class="tela" hidden>
+  <header><a href="#inicio" class="ico" aria-label="Voltar ao início">‹</a><strong>Letra Quente</strong><button class="ico regras" aria-label="Como jogar">?</button><button class="ico som" aria-label="Som"></button></header>
+
+  <section id="l-prep" class="prep">
+    <h2>Quem vai jogar?</h2>
+    <div id="nomes"></div>
+    <button id="mais" class="b claro">Adicionar jogador</button>
+    <p>Ganha quem juntar primeiro</p>
+    <div id="meta" class="opcoes"><button data-v="3">3 cartas</button><button data-v="5">5 cartas</button><button data-v="7">7 cartas</button></div>
+    <button id="l-ir" class="b">Começar</button>
+  </section>
+
+  <section id="l-jogo" class="jogo" hidden>
+    <div id="placar" class="placar"></div>
+    <div id="mesa">
+      <div id="miolo">
+        <div id="carta"><span id="cat"></span><small id="aposta"></small></div>
+        <button id="vela" aria-label="Iniciar ou passar a vez">
+          <span id="copo"><span id="cera"><b class="chama"></b><i class="fumaca"></i><svg class="rosto" viewBox="0 0 60 40" aria-hidden="true"><g class="olhos"><circle cx="17" cy="13" r="5"/><circle cx="43" cy="13" r="5"/></g><path class="b-calma" d="M22 25q8 8 16 0"/><ellipse class="b-medo" cx="30" cy="29" rx="6" ry="7"/><path class="b-sono" d="M23 29h14"/></svg></span></span>
+          <span id="prato"><span id="seg">10</span><span id="passa">Acender</span></span>
+        </button>
+      </div>
+    </div>
+    <div class="pe"><p id="l-msg" aria-live="polite"></p><button id="l-aux" class="b claro">Trocar carta</button></div>
+  </section>
+</main>
+
+<main id="ceu" class="tela" hidden>
+  <header><a href="#inicio" class="ico" aria-label="Voltar ao início">‹</a><strong>Céu Aberto</strong><button class="ico regras" aria-label="Como jogar">?</button><button class="ico som" aria-label="Som"></button></header>
+
+  <section id="c-prep" class="prep">
+    <h2>Como vão jogar?</h2>
+    <div id="modo" class="opcoes"><button data-v="dupla">Em dupla</button><button data-v="times">Dois times</button></div>
+    <p id="modo-txt"></p>
+    <label for="p0" id="lb0"></label><input id="p0" maxlength="14" autocomplete="off">
+    <label for="p1" id="lb1"></label><input id="p1" maxlength="14" autocomplete="off">
+    <button id="c-ir" class="b">Começar</button>
+  </section>
+
+  <section id="c-jogo" class="jogo" hidden>
+    <div id="c-placar" class="placar"></div>
+    <div class="passeio" aria-hidden="true"><i></i><i></i><i></i></div>
+    <svg id="cena" viewBox="0 70 400 280" preserveAspectRatio="xMidYMax meet" role="slider" tabindex="0" aria-label="Posição do sol" aria-valuemin="0" aria-valuemax="180" aria-valuenow="90">
+      <path id="trilho" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-dasharray="1 12" stroke-linecap="round"/>
+      <g id="alvo"></g><g id="nuvE" class="nuv"></g><g id="nuvD" class="nuv"></g>
+      <path id="linha" stroke="#fff3d6" stroke-width="6" stroke-dasharray="1 12" stroke-linecap="round"/><g id="sol"><g id="sol-c"><circle r="34" fill="#ffe58a" opacity=".55"/><g id="raios" stroke="#7a3200" stroke-width="5" stroke-linecap="round"></g><circle r="21" fill="#ffc928" stroke="#7a3200" stroke-width="4"/><g fill="none" stroke="#7a3200" stroke-width="3.5" stroke-linecap="round"><path class="s-olho" d="M-8 -4v4M8 -4v4"/><path class="s-feliz" d="M-7 6q7 7 14 0"/><path class="s-radiante" d="M-12 -2q4 -5 8 0M4 -2q4 -5 8 0M-8 5q8 12 16 0Z" fill="#fff3d6"/><path class="s-tonto" d="M-11 -6l6 6M-5 -6l-6 6M5 -6l6 6M11 -6l-6 6M-7 10q3 -5 7 0t7 0"/></g></g></g>
+      <path d="M-900 318Q-200 270 60 306T420 300T1300 300V500H-900Z" fill="#e2a04a"/>
+      <g fill="none" stroke="#2f6b46" stroke-linecap="round" stroke-width="10"><path d="M200 336V290M200 320H184V304M200 314H215V298"/></g>
+      <path d="M-900 338Q0 306 200 326T1300 322V500H-900Z" fill="#c4702f"/>
+    </svg>
+    <div class="chao">
+      <div id="extremos"><span id="ex0"></span><span id="ex1"></span></div>
+      <p id="c-msg" aria-live="polite"></p>
+      <div id="c-bots"></div>
+    </div>
+  </section>
+</main>
+
+<div id="cortina" aria-hidden="true"></div>
+<div id="aviso" hidden><div role="dialog" aria-modal="true" aria-labelledby="av-t"><h2 id="av-t"></h2><div id="av-x"></div><div id="av-b"></div></div></div>
+
+<script src="cartas.js"></script>
+<script src="base.js"></script>
+<script src="letras.js"></script>
+<script src="ceu.js"></script>
+</body>
+</html>
