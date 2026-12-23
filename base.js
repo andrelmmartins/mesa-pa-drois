@@ -45,19 +45,22 @@ const som = {
   erro() { nota(170, 0, .1, 'square', .14); nota(140, .11, .14, 'square', .14) },
   carta() { sopro(0, .22, 900, 3600, .3); nota(300, .3, .05, 'triangle', .35, 160) },
   nuvem() { sopro(0, .85, 280, 1300, .4, 'lowpass'); sopro(.1, .7, 700, 380, .15) },
+  estalo(alto) { nota(alto ? 1500 : 1150, 0, .022, 'square', .13, 600); sopro(0, .018, 4200, 2200, .22) },
+  degrau(n) { nota(330 * 2 ** (Math.min(n, 14) / 12 * 2), 0, .18, 'triangle', .35); nota(660 * 2 ** (Math.min(n, 14) / 12 * 2), .06, .16, 'sine', .15) },
+  acerto() { nota(784, 0, .12, 'triangle', .35); nota(1175, .09, .28, 'triangle', .32) },
+  pula() { nota(500, 0, .16, 'triangle', .28, 250) },
+  risco() { sopro(0, .06, 2600, 1800, .12) },
   passo(a) { nota(260 + a * 3.2, 0, .03, 'triangle', .22) },
   pontos(p) { p ? [523, 659, 784, 1047].slice(0, p).forEach((f, i) => nota(f, i * .13, .4, 'triangle', .3)) : (nota(300, 0, .25, 'triangle', .3, 230), nota(220, .24, .45, 'triangle', .3, 150)) },
   vitoria() { [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => { nota(f, i * .12, .32, 'triangle', .32); nota(f / 2, i * .12, .3, 'sine', .2) }); sopro(.72, .7, 5000, 2500, .12, 'highpass') }
 };
-const botoesSom = document.querySelectorAll('.som');
 function pintaSom() {
-  botoesSom.forEach(b => {
+  document.querySelectorAll('.som').forEach(b => {
     b.innerHTML = `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="${mudo ? 'M16 9l6 6M22 9l-6 6' : 'M16 8.5q3 3.5 0 7M18.5 6q5.5 6 0 12'}" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
     b.setAttribute('aria-label', mudo ? 'Ligar o som' : 'Desligar o som');
   });
 }
-botoesSom.forEach(b => b.onclick = () => { mudo = !mudo; gravar('mudo', mudo); pintaSom(); som.passa() });
-pintaSom();
+document.addEventListener('click', e => { if (e.target.closest('.som')) { mudo = !mudo; gravar('mudo', mudo); pintaSom(); som.passa() } });
 
 function aviso(titulo, html, botoes) {
   $('av-t').textContent = titulo; $('av-x').innerHTML = html; $('av-b').replaceChildren();
@@ -90,18 +93,19 @@ async function telaAcesa() { try { trava = await navigator.wakeLock.request('scr
 document.addEventListener('visibilitychange', () => { if (!document.hidden && trava) telaAcesa() });
 
 function rota() {
-  const t = ['letras', 'ceu'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'inicio';
+  const h = location.hash.slice(1), t = [...document.querySelectorAll('.tela')].some(x => x.id === h) ? h : 'inicio';
   document.querySelectorAll('.tela').forEach(s => s.hidden = s.id !== t);
   $('aviso').hidden = true;
   document.dispatchEvent(new CustomEvent('tela', { detail: t }));
 }
 // Cortina colorida entre as telas
 const calmo = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const CORES = { ceu: '#ffc928', letras: '#34111f' };
 let trocando;
 function troca() {
   if (calmo) return rota();
   trocando?.cancel(); const c = $('cortina'), e = 'cubic-bezier(.7,0,.25,1)';
-  c.style.setProperty('--cor', { '#ceu': '#ffc928', '#letras': '#34111f' }[location.hash] || '#fff3d6');
+  c.style.setProperty('--cor', CORES[location.hash.slice(1)] || '#fff3d6');
   sopro(0, .45, 500, 2600, .14);
   trocando = c.animate([{ transform: 'translateY(115%)' }, { transform: 'none' }], { duration: 340, easing: e, fill: 'forwards' });
   const sobe = trocando;
@@ -119,6 +123,17 @@ function estouro(el, cores = ['#ffc928', '#fff3d6']) {
   }
 }
 const fala = (id, t) => { $(id).textContent = t; reinicia($(id), 'nova') };
-document.querySelectorAll('.pecas i').forEach((e, i) => e.style.setProperty('--i', i));
 addEventListener('hashchange', troca);
-addEventListener('DOMContentLoaded', rota);
+addEventListener('DOMContentLoaded', () => { pintaSom(); rota() });
+
+// Sorteio: a luz corre pelas faixas e escolhe um jogo
+$('sorteia').onclick = () => {
+  const f = [...document.querySelectorAll('.faixa')], alvo = f.length + (Math.random() * f.length | 0); let i = 0;
+  $('sorteia').disabled = true;
+  (function passo() {
+    f.forEach((x, k) => x.classList.toggle('sorte', k === i % f.length)); som.estalo(i === alvo); vibra(8);
+    f[i % f.length].scrollIntoView({ block: 'center' });
+    if (i === alvo) { som.acerto(); return setTimeout(() => { f[i % f.length].classList.remove('sorte'); $('sorteia').disabled = false; if (!$('inicio').hidden) location.hash = f[i % f.length].getAttribute('href') }, 800) }
+    i++; setTimeout(passo, 55 + (i / alvo) ** 3 * 260);
+  })();
+};
