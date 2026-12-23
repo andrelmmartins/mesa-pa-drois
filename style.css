@@ -37,9 +37,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
 .fogo{transform-box:fill-box;transform-origin:50% 100%;animation:treme .5s infinite alternate ease-in-out}.nasce{animation:respira 1.8s infinite alternate ease-in-out}
 
 /* comuns */
-header{display:flex;align-items:center;gap:6px;padding:8px 10px;flex:none}header strong{flex:1;font-size:22px;padding-top:5px}
+header{display:flex;align-items:center;gap:6px;padding:8px 10px;flex:none}header strong{flex:1;font-size:clamp(16px,4.7vw,22px);padding-top:5px}
 .ico{width:44px;height:44px;border-radius:50%;background:var(--veu);display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--ink);text-decoration:none;padding:0}
-.ico svg{width:24px}
+.ico svg{width:24px}.capa .ico{background:var(--creme);width:48px;height:48px;flex:none}.capa h1{flex:1;font-size:clamp(24px,7vw,44px)}
 .b{background:var(--ink);color:var(--creme);border-radius:16px;min-height:54px;padding:12px 20px 8px;font-size:20px}
 .b:active{transform:translateY(3px)}.b.claro{background:var(--creme);color:var(--ink)}
 .prep{flex:1;overflow:auto;width:100%;max-width:480px;margin:0 auto;padding:12px 20px 28px;display:flex;flex-direction:column;gap:12px}

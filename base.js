@@ -137,3 +137,28 @@ $('sorteia').onclick = () => {
     i++; setTimeout(passo, 55 + (i / alvo) ** 3 * 260);
   })();
 };
+
+// Tela cheia: liga e desliga no botão, e continua ao trocar de jogo
+{
+  const d = document, r = d.documentElement, botoes = () => d.querySelectorAll('.cheia');
+  const pode = !!(d.fullscreenEnabled || d.webkitFullscreenEnabled) && !!(r.requestFullscreen || r.webkitRequestFullscreen);
+  const ligada = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+  const app = () => matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches && !ligada() || navigator.standalone;
+  const pinta = () => botoes().forEach(b => {
+    // sem suporte (iPhone), o botão fica só na capa e explica como instalar
+    b.hidden = app() && !pode || !pode && !b.closest('.capa');
+    b.setAttribute('aria-label', ligada() ? 'Sair da tela cheia' : 'Tela cheia');
+    b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ligada() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'}"/></svg>`;
+  });
+  const ajuda = () => aviso('Tela cheia', '<p>Este navegador não abre sites em tela cheia. No menu dele, escolha <b>Adicionar à Tela de Início</b> e abra o jogo pelo ícone.</p>', [['Entendi']]);
+  d.addEventListener('click', async e => {
+    if (!e.target.closest('.cheia')) return;
+    som.tecla(); if (!pode) return ajuda();
+    try {
+      if (ligada()) await (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      else await (r.requestFullscreen || r.webkitRequestFullscreen).call(r, { navigationUI: 'hide' });
+    } catch { ajuda() }
+  });
+  for (const t of ['fullscreenchange', 'webkitfullscreenchange']) d.addEventListener(t, pinta);
+  d.addEventListener('DOMContentLoaded', pinta);
+}

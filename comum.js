@@ -7,7 +7,7 @@ const pontosTxt = n => `${n} ponto${n === 1 ? '' : 's'}`;
 function telaJogo({ id, nome, cor, regras, prep, mesa, aoSair }) {
   CORES[id] = cor;
   document.querySelector('#cortina').insertAdjacentHTML('beforebegin', `<main id="${id}" class="tela novo" style="background:${cor}" hidden>
-    <header><a href="#inicio" class="ico" aria-label="Voltar ao início">‹</a><strong>${nome}</strong><button class="ico regras" aria-label="Como jogar">?</button><button class="ico som"></button></header>
+    <header><a href="#inicio" class="ico" aria-label="Voltar ao início">‹</a><strong>${nome}</strong><button class="ico regras" aria-label="Como jogar">?</button><button class="ico som"></button><button class="ico cheia" aria-label="Tela cheia" hidden></button></header>
     <section class="prep">${prep}</section><section class="jogo" hidden>${mesa}</section></main>`);
   const m = $(id), p = m.querySelector('.prep'), j = m.querySelector('.jogo');
   p.querySelectorAll('.quem-joga').forEach(d => {
