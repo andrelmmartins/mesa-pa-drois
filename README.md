@@ -2,7 +2,7 @@
 
 Dois jogos de festa para o celular, em HTML, CSS e JavaScript puros, sem build.
 
-- **Letra Quente**: 10 segundos para dizer uma palavra, travar a letra e passar a vez.
+- **Letra Quente**: 10 segundos para dizer uma palavra, travar a letra e passar a vez. Modo normal com 20 letras e difícil com 23 (Q, X e Z).
 - **Céu Aberto**: uma pessoa dá a pista, a outra arrasta o sol até o ponto secreto.
 
 ## Publicar na Vercel

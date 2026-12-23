@@ -1,16 +1,23 @@
 // Letra Quente
 {
-  const LETRAS = [...'ABCDEFGHIJLMNOPRSTUV'], TEMPO = 10;
-  const tira = baralho(CATEGORIAS), teclas = {};
+  const MODOS = { normal: [...'ABCDEFGHIJLMNOPRSTUV'], dificil: [...'ABCDEFGHIJLMNOPQRSTUVXZ'] }, TEMPO = 10;
+  const tira = baralho(CATEGORIAS);
+  let modo, LETRAS, teclas;
   let meta = 3, js, vez, inicio, usadas, sel, exige, aposta, fase = 'fora', resta, fim, ultimo;
 
-  // 20 letras em volta da mesa, em sentido horário
-  LETRAS.forEach((l, i) => {
-    const b = document.createElement('button'); b.textContent = l; teclas[l] = b;
-    const [r, c] = i < 5 ? [1, i + 1] : i < 10 ? [i - 3, 5] : i < 15 ? [7, 15 - i] : [21 - i, 1];
-    b.style.gridArea = `${r}/${c}`; b.style.setProperty('--i', i); $('mesa').append(b);
-    toque(b, () => aperta(l));
-  });
+  // Letras em volta da mesa, em sentido horário: 5 em cima, os lados, e o resto embaixo
+  function montaTeclas() {
+    LETRAS = MODOS[modo]; teclas = {};
+    document.querySelectorAll('#mesa>button').forEach(b => b.remove());
+    const lado = LETRAS.length > 20 ? 6 : 5, base = LETRAS.length - 5 - 2 * lado, larg = 30 / base;
+    $('mesa').style.setProperty('--linhas', lado + 2);
+    LETRAS.forEach((l, i) => {
+      const b = document.createElement('button'); b.textContent = l; teclas[l] = b;
+      const k = i - 5 - lado, [r, c, w] = i < 5 ? [1, i * 6 + 1, 6] : k < 0 ? [i - 3, 25, 6] : k < base ? [lado + 2, (base - 1 - k) * larg + 1, larg] : [lado + 1 - (k - base), 1, 6];
+      b.style.gridArea = `${r}/${c}/auto/span ${w}`; b.style.setProperty('--i', i); $('mesa').append(b);
+      toque(b, () => aperta(l));
+    });
+  }
 
   const livres = () => LETRAS.length - usadas.size;
   const vivos = () => js.filter(j => j.vivo);
@@ -106,7 +113,7 @@
 
   function partida() {
     js = nomes.map((n, i) => ({ nome: n.trim() || `Jogador ${i + 1}`, cartas: 0, vivo: true }));
-    inicio = 0; $('l-prep').hidden = true; $('l-jogo').hidden = false; rodada();
+    montaTeclas(); inicio = 0; $('l-prep').hidden = true; $('l-jogo').hidden = false; rodada();
   }
   function prepara() { fase = 'fora'; $('l-prep').hidden = false; $('l-jogo').hidden = true; listaNomes() }
   function listaNomes() {
@@ -121,6 +128,10 @@
   }
   $('mais').onclick = () => { nomes.push(`Jogador ${nomes.length + 1}`); gravar('nomes', nomes); listaNomes(); som.tecla() };
   opcoesSemSom('meta', 3, v => meta = +v);
+  opcoesSemSom('nivel', ler('nivel', 'normal'), v => {
+    modo = v; gravar('nivel', v);
+    $('nivel-txt').textContent = v === 'dificil' ? '23 letras: entram Q, X e Z.' : '20 letras, sem as mais raras.';
+  });
   $('l-ir').onclick = partida;
   document.querySelector('#letras .regras').onclick = () => {
     const texto = `<ol><li>Leia a categoria e acenda a vela. Cada vez dura 10 segundos.</li><li>Diga uma palavra da categoria, toque na primeira letra dela e depois na vela para passar a vez.</li><li>Letra travada não volta na rodada. Tocou errado? Toque de novo antes de passar.</li><li>Se a vela apagar, a pessoa sai da rodada. Quem sobra leva a carta.</li><li>Se as letras acabarem, elas voltam com outra carta e cada pessoa diz duas palavras por vez, valendo todas as cartas.</li><li>Palavra duvidosa? Toque em Contestar para parar o tempo.</li></ol>`;
