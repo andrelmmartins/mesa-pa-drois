@@ -26,12 +26,13 @@ export function le(c, d, g, id) {
     for (const p2 of a.apps) { const x = p2.itens.find(x => x.id === id); if (x) return podeVer(d, p2.id, g) ? pack(x, p2.id) : null }
   } return null;
 }
+const lacunas = (c, firmes) => { const a = c.pontos.map((p, i) => i).filter(i => !firmes.includes(i)); return `(${firmes.length} de ${c.pontos.length} perguntas respondidas.)` + (a.length ? ` Falta: ${a.slice(0, 3).map(i => c.pontos[i].perg).join(' ')}` : '') };
 export async function teoria(c, d, g, txt) {
   txt = String(txt ?? '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').trim().slice(0, 3000); if (!txt || d.fim) return; d.chat.push({ de: g.id, nome: g.nome, txt });
   if (/^\s*(me )?(ajud\w*|dica|socorro)\s*[!.?]*$/i.test(limpa(txt))) return pedeAjuda(c, d);
   const j = julga(c, txt, d.firmes), ia = await comIA(c, txt, d.firmes); if (ia) ia.certos.forEach(i => { if (!j.novos.includes(i) && !(c.pontos[i].quem && (j.outra || j.dividida))) j.novos.push(i) });
   d.firmes.push(...j.novos); if (!j.novos.length && txt.length >= 25) d.erros++; const fecha = d.firmes.length === c.pontos.length;
-  d.chat.push({ de: 0, txt: ia?.fala && !fecha && !j.dividida ? `${ia.fala} (${d.firmes.length} de ${c.pontos.length} perguntas respondidas.)` : resposta(c, j, d.firmes, txt), novos: j.novos.length }); if (fecha) termina(c, d, 'resolvido');
+  d.chat.push({ de: 0, txt: ia?.fala && !fecha && !j.dividida ? `${ia.fala} ${lacunas(c, d.firmes)}` : resposta(c, j, d.firmes, txt), novos: j.novos.length }); if (fecha) termina(c, d, 'resolvido');
 }
 export function pedeAjuda(c, d) { const t = ajuda(c, d.firmes, d.dicas); if (t) d.ajudas++; d.chat.push({ de: 0, txt: t || 'Já contei tudo o que eu podia, detetive. Se quiserem, dá para revelar a verdade.', ajuda: true }) }
 export const estrelas = d => Math.max(1, 5 - Math.floor(d.ajudas / 2) - Math.floor(Math.max(0, d.erros - 3) / 3));

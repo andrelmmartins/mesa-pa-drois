@@ -21,14 +21,19 @@ export function julga(caso, txt, firmes) {
 }
 const um = l => l[Math.random() * l.length | 0];
 const frase = (n, t) => n === t ? '' : `Sua teoria já explica ${n} de ${t} perguntas do caso.`;
+// o que ainda falta responder, com as perguntas abertas
+const faltam = (caso, firmes) => {
+  const abertas = caso.pontos.map((p, i) => i).filter(i => !firmes.includes(i)); if (!abertas.length) return '';
+  return ` Ainda ficam de pé estas perguntas: ${abertas.slice(0, 3).map(i => caso.pontos[i].perg).join(' ')}${abertas.length > 3 ? ` E mais ${abertas.length - 3}.` : ''}`;
+};
 export function resposta(caso, j, firmes, txt) {
   const t = caso.pontos.length, n = firmes.length;
   if (txt.trim().length < 25) return 'Preciso de mais do que isso, detetive. Conte a história: quem fez, como fez, por quê, e o que prova cada coisa.';
   if (n === t) return um(['Agora sim. Cada peça no seu lugar, e nenhuma sobrando. Vou mandar a equipe agora.', 'É isso, detetive! A história fecha do começo ao fim. Estou pedindo a prisão neste minuto.']);
   if (j.dividida) return `Você acusou mais de uma pessoa pelo mesmo crime. Escolha um nome e diga por que os outros ficam de fora. ${frase(n, t)}`;
-  if (j.novos.length) return um(['Isso muda o caso. Anotei aqui e confere com o que temos.', 'Bom trabalho. Essa parte ficou de pé.', 'Boa, detetive. Isso eu consigo levar ao delegado.', 'Era essa ligação que faltava aqui na central.']) + ' ' + um(['Ainda há pontas soltas.', 'Mas o quadro não está completo.', 'Agora feche o resto.']) + ' ' + frase(n, t);
+  if (j.novos.length) return um(['Isso muda o caso. Anotei aqui e confere com o que temos.', 'Bom trabalho. Essa parte ficou de pé.', 'Boa, detetive. Isso eu consigo levar ao delegado.', 'Era essa ligação que faltava aqui na central.']) + ' ' + um(['Ainda há pontas soltas.', 'Mas o quadro não está completo.', 'Agora feche o resto.']) + ' ' + frase(n, t) + faltam(caso, firmes);
   if (j.outra) return um(['Pensei nessa pessoa também, mas os horários não deixam. Confira de novo onde ela estava.', 'Não me convenceu. Ter motivo não é o mesmo que ter feito. Volte às provas.']) + ' ' + frase(n, t);
-  return um(['Li com atenção, mas não achei nada novo que eu consiga provar.', 'Tem coisa boa aí, só que falta amarrar com as provas.', 'Isso ainda é palpite. Me diga o que sustenta.']) + ' ' + frase(n, t) + ' Se travar, peça ajuda.';
+  return um(['Li com atenção, mas não achei nada novo que eu consiga provar.', 'Tem coisa boa aí, só que falta amarrar com as provas.', 'Isso ainda é palpite. Me diga o que sustenta.']) + ' ' + frase(n, t) + faltam(caso, firmes) + ' Se travar, escrevam Ajuda.';
 }
 // a cada pedido, a próxima dica do primeiro ponto em aberto
 export function ajuda(caso, firmes, dicas) {
