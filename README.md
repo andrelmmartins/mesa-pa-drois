@@ -65,6 +65,7 @@ Arquivos:
 - `servidor/contas.js` e `contas/`: as contas ficam numa Neon Function, com a lógica toda em `contas/banco.sql`. Guardam o nome, a senha e os casos já encerrados, para o cadeado não deixar ninguém repetir um caso que já sabe o fim
 - `servidor/sala.js`: regras da sala. Só o que passa por `visao()` chega ao jogador
 - `online.js`: a tela do jogo
+- `qr.js`: gerador de QR Code em JavaScript puro (modo byte, correção M, versões 1 a 9), sem biblioteca de fora. A sala mostra o QR do próprio convite; quem aponta a câmera cai no site já com o código e, se o aparelho já souber o nome, entra sem tocar em nada
 - `casos/`: imagens e áudios das provas
 - `ferramentas/`: programas que desenham as imagens (`provas.py`, `provas2.py`) e tratam os áudios (`som.py`, `som2.py`). As falas foram feitas no ElevenLabs
 

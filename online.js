@@ -32,9 +32,9 @@
     regras: ['Cada pessoa entra com o <b>próprio celular</b> na mesma sala, pelo código.', 'Cada uma recebe um <b>cargo</b> e só vê as provas dele: o celular da vítima, os laudos, as câmeras, os jornais...', '<b>Contem o que acharam.</b> Em cada ato, cada pessoa pode pôr duas provas na mesa para todo mundo ver.', 'São dois atos. O segundo traz provas novas.', 'No fim, todos acusam: <b>quem foi, como e por quê</b>. Vale a resposta mais votada.', 'No modo Infiltrado, uma pessoa sabe a verdade e tenta enganar o grupo.'],
     prep: `<div id="k-lupa" aria-hidden="true"><svg viewBox="0 0 220 120"><g class="k-olha"><circle cx="92" cy="54" r="44" fill="#34111f"/><circle cx="92" cy="54" r="34" fill="#fff3d6"/><g class="k-olhos" fill="#34111f"><circle cx="80" cy="50" r="6"/><circle cx="104" cy="50" r="6"/></g><path d="M80 66q12 9 24 0" fill="none" stroke="#34111f" stroke-width="4.5" stroke-linecap="round"/><path d="M121 86l38 32" stroke="#34111f" stroke-width="17" stroke-linecap="round"/></g></svg></div>
       <h2>Um crime. Cada um com uma parte.</h2><p>De 1 a 8 pessoas, cada uma no seu celular. Casos de 20 minutos a 2 horas e meia. Histórias com morte, para maiores de 18.</p>
-      <div id="k-conta"></div>
+      <div id="k-conta"></div><p id="k-conv" class="k-convite"></p>
       <label for="k-nome">Seu nome</label><input id="k-nome" maxlength="14" autocomplete="off">
-      <button class="b" id="k-criar">Criar uma sala</button>
+      <button class="b" id="k-criar">Criar uma sala</button><button class="k-sair" id="k-outra" type="button">Prefiro criar uma sala nova</button>
       <form id="k-entra"><label for="k-cod">Já tem um código?</label><div><input id="k-cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button class="b claro">Entrar</button></div>
       <label class="k-telao"><input type="checkbox" id="k-telao"><span>Este aparelho é o telão da mesa</span></label></form><p id="k-aviso" role="status"></p>`,
     mesa: '<div id="k-topo"></div><div id="k-corpo"></div><form id="k-nota" hidden><input maxlength="160" autocomplete="off" aria-label="Escrever no mural" placeholder="Escreva uma suspeita..."><button class="b">Fixar</button></form><div id="k-manda"></div><nav id="k-abas" aria-label="Partes da investigação"></nav>'
@@ -101,6 +101,8 @@
   $('k-criar').onclick = () => { const nome = meuNome(); if (nome) { som.tecla(); liga({ t: 'criar', uid, nome, chave: conta.chave, feitos: conta.feitos }) } };
   $('k-entra').onsubmit = e => { e.preventDefault(); const telao = $('k-telao').checked, sala = $('k-cod').value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(sala)) { diz('O código tem 4 letras.'); return $('k-cod').focus() } const nome = telao ? 'Telão' : meuNome(); if (nome) { som.tecla(); liga({ t: 'entrar', sala, uid, nome, telao, chave: conta.chave, feitos: conta.feitos }) } };
   $('k-cod').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '') };
+  $('k-outra').onclick = () => { som.tecla(); T.prep.classList.remove('convidado'); $('k-cod').value = ''; $('k-nome').focus() };
+  $('k-nome').onkeydown = e => { if (e.key === 'Enter' && T.prep.classList.contains('convidado')) { e.preventDefault(); $('k-entra').requestSubmit() } };
 
   function chega(m) {
     const antes = E; E = m; $('caso').classList.remove('caiu'); $('caso').classList.toggle('telao', m.eu.telao);
@@ -154,7 +156,8 @@
   function sala() {
     const { eu } = E, jogam = E.gente.filter(x => !x.telao), tel = E.gente.filter(x => x.telao).length;
     const trav = E.trancados || {};
-    return `<div class="k-cod"><p>Código da sala</p><strong aria-label="${E.sala.split('').join(' ')}">${E.sala.split('').map(l => `<span>${l}</span>`).join('')}</strong><button class="b claro" data-do="convidar">Convidar a turma</button></div>
+    return `<div class="k-cod"><p>Código da sala</p><strong aria-label="${E.sala.split('').join(' ')}">${E.sala.split('').map(l => `<span>${l}</span>`).join('')}</strong><button class="b claro" data-do="convidar">Convidar a turma</button>
+    <button class="k-qr" data-do="qr" aria-label="Ampliar o QR Code da sala">${qrDaSala(E.sala)}<small>Aponte a câmera e entre na hora</small></button></div>
     <h3>Na sala</h3><ul class="k-lista">${jogam.map(x => `<li class="${x.on ? '' : 'off'}">${rosto(x.id, x.on ? 'feliz' : 'dorme')}<b>${esc(x.nome)}</b>${x.mestre ? '<small>comanda</small>' : ''}</li>`).join('')}${tel ? `<li class="tel"><b>Telão ligado</b></li>` : ''}</ul>${jogam.length < 2 ? '<p class="k-dica">Dá para investigar sozinho, mas o bom é com 3 pessoas ou mais.</p>' : ''}
     ${[['Para uma noite', false, 'Uma sessão curta, com as provas repartidas pela turma.'], ['Para uma tarde inteira', true, 'Dossiê completo, celular para vasculhar e a central julgando a teoria de vocês.']].map(([tit, longo, sub]) => {
       const l = E.casos.filter(c => !!c.longo === longo); if (!l.length) return '';
@@ -330,7 +333,7 @@
     if (d.s) { const k = +d.s, r = riscos(); gravar('riscos-' + E.sala + (E.caso?.id || E.d.caso), r.includes(k) ? r.filter(x => x !== k) : [...r, k]); som.risco?.(); return pinta() }
     if (d.v) { if (!voto.muda) voto = { ...(E.voto || {}), ...voto, muda: true }; voto[d.v] = +d.i; som.tecla(); return pinta() }
     ({
-      comecar: () => manda({ t: 'comecar' }), repartir: () => manda({ t: 'repartir' }), voltar: () => manda({ t: 'voltar' }), abertura, convidar,
+      qr: ampliaQR, comecar: () => manda({ t: 'comecar' }), repartir: () => manda({ t: 'repartir' }), voltar: () => manda({ t: 'voltar' }), abertura, convidar,
       ajuda: () => { som.tecla(); manda({ t: 'ajuda' }) },
       revelar: () => aviso('Desistir do caso?', '<p>A central conta a verdade inteira. O caso fica marcado como revelado e não dá para jogar de novo com estas contas.</p>', [['Contar tudo', () => manda({ t: 'revelar' })], ['Continuar investigando']]),
       ato: () => aviso(E.ato < E.caso.atos ? 'Abrir o ato 2?' : 'Encerrar as buscas?', E.ato < E.caso.atos ? '<p>Provas novas chegam para todo mundo. Confira se a turma já contou o que achou.</p>' : '<p>Não chegam mais provas, e cada pessoa faz a sua acusação.</p>', [['Seguir', () => manda({ t: 'ato' })], ['Ainda não']]),
@@ -348,18 +351,35 @@
   const armaSegredo = () => { const s = document.getElementById('k-seg'); if (s && !s.onpointerdown && E?.segredo) segredo(s, 'Seu papel secreto', `Culpa de ${E.segredo.quem}. ${E.segredo.txt}`) };
   new MutationObserver(armaSegredo).observe($('k-corpo'), { childList: true });
   $('k-nota').onsubmit = e => { e.preventDefault(); const c = e.target.querySelector('input'), txt = c.value.trim(); if (!txt) return; manda({ t: 'nota', txt }); c.value = ''; som.carta(); setTimeout(() => { $('k-corpo').scrollTop = 1e6 }, 250) };
+  const linkSala = sala => `${location.protocol === 'https:' && location.hostname.endsWith('vercel.app') ? location.origin : location.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin + location.pathname : SITE}${location.pathname.endsWith('.html') ? '' : '/'}?sala=${sala}#caso`;
+  // o QR é pesado de desenhar: guarda o de cada sala
+  let qrFeito = {};
+  const qrDaSala = sala => qrFeito[sala] ??= (() => { try { return QR.svg(linkSala(sala), { classe: 'k-qrimg', borda: 2, tinta: '#34111f' }) } catch { return '' } })();
+  function ampliaQR() {
+    const sala = E.sala, el = document.createElement('div'); el.className = 'k-amplia'; el.innerHTML = `${qrDaSala(sala)}<p>${sala.split('').join(' ')}</p><button class="b claro">Fechar</button>`;
+    document.body.appendChild(el); telaAcesa?.(true); som.acende?.();
+    const sai = () => { el.remove(); telaAcesa?.(false) };
+    el.onclick = sai; el.querySelector('button').onclick = sai;
+  }
   async function convidar() {
-    const url = `${location.protocol === 'https:' && location.hostname.endsWith('vercel.app') ? location.origin : SITE}/?sala=${E.sala}#caso`, txt = `Entra na investigação! Código ${E.sala}`;
+    const url = linkSala(E.sala), txt = `Entra na investigação! Código ${E.sala}`;
     try { if (navigator.share) return await navigator.share({ title: 'Caso da Vez', text: txt, url }) } catch (x) { if (x.name === 'AbortError') return }
     try { await navigator.clipboard.writeText(`${txt}: ${url}`); recado('Convite copiado. É só colar na conversa.') } catch { aviso('Convite', `<p>Peça para abrirem <b>${esc(url)}</b></p>`, [['Fechar']]) }
   }
 
   // ---------- chegada na tela
-  const conv = new URLSearchParams(location.search).get('sala')?.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  const conv = (x => /^[A-Z]{4}$/.test(x || '') ? x : '')(new URLSearchParams(location.search).get('sala')?.toUpperCase().replace(/[^A-Z]/g, ''));
+  let entrou = false;
   document.addEventListener('tela', e => {
     fechaVisor(); if (e.detail !== 'caso') return; $('k-nome').value ||= ler('caso-nome', '') || (/^Jogador/.test(nomes[0] || '') ? '' : nomes[0] || '');
-    if (E) return T.abre(); if (conv && !$('k-cod').value) $('k-cod').value = conv;
+    if (E) return T.abre();
+    if (conv && !$('k-cod').value) { $('k-cod').value = conv; T.prep.classList.add('convidado'); $('k-conv').innerHTML = `Você foi convidado para a sala <b>${conv.split('').join(' ')}</b>`; $('k-entra').querySelector('button').textContent = `Entrar na sala ${conv}` }
     pintaConta(); if (podeConta && conta.entrou()) conta.fala('eu').then(j => { conta.grava(j); pintaConta() }).catch(() => pintaConta());
-    if (sessao) { diz('Voltando para a sala...'); liga(sessao) } else fetch(SERVIDOR.replace(/^ws/, 'http') + '/saude').catch(() => {});
+    if (sessao) { diz('Voltando para a sala...'); liga(sessao); return }
+    fetch(SERVIDOR.replace(/^ws/, 'http') + '/saude').catch(() => {});
+    // veio pelo QR: com nome guardado, entra sem perguntar nada
+    if (conv && !entrou) { entrou = true; const nome = $('k-nome').value.trim() || conta.nome;
+      if (nome) { gravar('caso-nome', nome); diz(`Entrando na sala ${conv}...`); som.tecla(); liga({ t: 'entrar', sala: conv, uid, nome, telao: false, chave: conta.chave, feitos: conta.feitos }) }
+      else setTimeout(() => $('k-nome').focus(), 120); }
   });
 })();

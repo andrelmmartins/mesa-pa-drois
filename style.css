@@ -443,3 +443,25 @@ header{padding:14px 20px;gap:10px}header strong{font-size:28px}.ico{width:54px;h
 .k-casos button.on b .k-n{background:var(--brasa)}
 #caso h3:has(small){display:block}
 #caso h3 small{display:block;font:400 .78rem/1.35 var(--f-txt);opacity:.75;margin-top:3px}
+/* ---- QR da sala */
+.k-qr{display:block;width:100%;background:none;border:0;padding:0;margin:14px 0 0;font:inherit;color:inherit;cursor:pointer}
+.k-qr .k-qrimg{display:block;width:min(240px,66vw);height:auto;margin:0 auto;border-radius:10px;border:3px solid var(--linha);background:var(--branco);padding:6px;box-shadow:0 3px 0 var(--linha)}
+.k-qr small{display:block;margin-top:7px;opacity:.75}
+.k-qr:active .k-qrimg{transform:scale(.98)}
+.k-amplia{position:fixed;inset:0;z-index:60;background:var(--branco);display:grid;place-content:center;justify-items:center;gap:14px;padding:18px;animation:k-abre .18s}
+.k-amplia .k-qrimg{width:min(86vw,86vh);height:auto}
+.k-amplia p{margin:0;font:800 2rem/1 var(--f-tit);letter-spacing:.1em;color:var(--ink)}
+@keyframes k-abre{from{opacity:0}to{opacity:1}}
+.k-convite{display:none}
+.convidado .k-convite{display:block;background:var(--sol);border:2px solid var(--linha);border-radius:12px;padding:8px 12px;margin:0 0 12px;font-weight:700;text-align:center;letter-spacing:.06em}
+.convidado #k-entra label{opacity:.75}
+@media(prefers-reduced-motion:reduce){.k-amplia{animation:none}.k-qr:active .k-qrimg{transform:none}}
+.convidado #k-criar,.convidado #k-entra label,.convidado #k-cod,.convidado #k-conta>.b,.convidado #k-conta .k-dica{display:none}
+.convidado #k-entra{margin-top:14px}
+.convidado #k-entra .b.claro{background:var(--ink);color:var(--creme);border-color:var(--ink);width:100%}
+#k-outra{display:none}
+.convidado #k-outra{display:block;margin:10px auto 0}
+.convidado #k-entra{border-top:0;padding-top:0}
+.convidado #k-entra>div .b{flex:1 1 auto}
+.k-convite b{white-space:nowrap;letter-spacing:.14em}
+@media(min-width:700px){.k-qr .k-qrimg{width:300px}.telao .k-qr .k-qrimg{width:min(420px,52vh)}}
