@@ -62,3 +62,31 @@ function segredo(el, capa, texto) {
   el.onkeyup = el.onblur = () => mostra(false);
   el.oncontextmenu = e => e.preventDefault();
 }
+
+// Laço de animação dos jogos de ação. Pausa junto com as regras e ao sair da aba, como o Relogio
+class Laco {
+  constructor(fn) { Relogio.atual?.para(); Relogio.atual = this; this.fn = fn; this.segue() }
+  segue() { if (this.morto || this.anda) return; this.anda = true; this.antes = performance.now(); this.pede() }
+  pausa() { this.anda = false; cancelAnimationFrame(this.id) }
+  para() { this.pausa(); this.morto = true; if (Relogio.atual === this) Relogio.atual = null }
+  pede() { this.id = requestAnimationFrame(t => { if (!this.anda) return; const d = Math.min(.05, Math.max(0, (t - this.antes) / 1000)); this.antes = t; this.fn(d); if (this.anda) this.pede() }) }
+}
+// 3, 2, 1 e começa
+function contagem(T, fn) {
+  T.mesa.querySelector('.conta')?.remove();
+  const c = document.createElement('div'); c.className = 'conta'; T.mesa.append(c); let t = 2.4, v = 4;
+  new Laco(function (d) {
+    t -= d; const n = Math.ceil(t / .8);
+    if (n < v && n > 0) { v = n; c.textContent = n; reinicia(c, 'bate'); som.tique(1); vibra(15) }
+    if (t <= 0) { this.para(); c.remove(); som.acende(); fn() }
+  });
+}
+// Mantém o canvas do tamanho da tela e devolve a escala
+function medeCanvas(c) { const r = c.getBoundingClientRect(), k = Math.min(2, devicePixelRatio || 1); c.width = r.width * k; c.height = r.height * k; return k }
+// Carinha dos personagens, em canvas
+function carinha(cx, x, y, r, boca = 'feliz', giro = 0) {
+  cx.save(); cx.translate(x, y); cx.rotate(giro); cx.fillStyle = cx.strokeStyle = '#34111f'; cx.lineWidth = r * .13; cx.lineCap = 'round';
+  for (const s of [-1, 1]) { cx.beginPath(); cx.arc(s * r * .36, -r * .12, r * .14, 0, 7); cx.fill() }
+  cx.beginPath(); boca === 'feliz' ? cx.arc(0, r * .12, r * .27, .3, 2.84) : cx.arc(0, r * .3, r * .15, 0, 7); boca === 'feliz' ? cx.stroke() : cx.fill(); cx.restore();
+}
+const CORES2 = ['#ff7d6e', '#2b7fd0'];

@@ -128,7 +128,7 @@ addEventListener('DOMContentLoaded', () => { pintaSom(); rota() });
 
 // Sorteio: a luz corre pelas faixas e escolhe um jogo
 $('sorteia').onclick = () => {
-  const f = [...document.querySelectorAll('.faixa')], alvo = f.length + (Math.random() * f.length | 0); let i = 0;
+  const f = [...document.querySelectorAll('.faixa')].filter(x => !x.hidden), alvo = f.length + (Math.random() * f.length | 0); let i = 0;
   $('sorteia').disabled = true;
   (function passo() {
     f.forEach((x, k) => x.classList.toggle('sorte', k === i % f.length)); som.estalo(i === alvo); vibra(8);
@@ -162,3 +162,10 @@ $('sorteia').onclick = () => {
   for (const t of ['fullscreenchange', 'webkitfullscreenchange']) d.addEventListener(t, pinta);
   d.addEventListener('DOMContentLoaded', pinta);
 }
+
+// Filtros da capa
+$('filtros').onclick = e => {
+  const g = e.target.dataset.g; if (g === undefined) return; som.tecla();
+  [...$('filtros').children].forEach(b => { b.classList.toggle('on', b === e.target); b.setAttribute('aria-pressed', b === e.target) });
+  document.querySelectorAll('.faixa').forEach(f => f.hidden = !!g && f.dataset.g !== g);
+};
