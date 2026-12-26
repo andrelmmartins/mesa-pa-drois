@@ -61,6 +61,7 @@
     w.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch { return } clearTimeout(lento);
       if (m.t === 'erro') { ocupa(false); if (E) recado(m.msg); else { diz(m.msg); som.erro() } }
       else if (m.t === 'semsala') { guarda(null); if (E) { sai('Essa sala foi encerrada.') } }
+      else if (m.t === 'previa') { if (pedida === m.previa.id) mostraPrevia(m.previa) }
       else if (m.t === 'item') { if (abriu === m.id) pintaUnidade(m.item) }
       else if (m.t === 'trava') { const el = document.querySelector(`[data-trava]`); if (!m.ok) { reinicia(el?.closest('.k-lacre, .k-cel-tela'), 'nega'); som.erro(); vibra(60) } else { som.acerto(); vibra([40, 30, 80]) } }
       else if (m.t === 'abriu') { recado(`${m.por} pôs na mesa: ${m.nome}`); som.acende?.() }
@@ -161,7 +162,7 @@
     <h3>Na sala</h3><ul class="k-lista">${jogam.map(x => `<li class="${x.on ? '' : 'off'}">${rosto(x.id, x.on ? 'feliz' : 'dorme')}<b>${esc(x.nome)}</b>${x.mestre ? '<small>comanda</small>' : ''}</li>`).join('')}${tel ? `<li class="tel"><b>Telão ligado</b></li>` : ''}</ul>${jogam.length < 2 ? '<p class="k-dica">Dá para investigar sozinho, mas o bom é com 3 pessoas ou mais.</p>' : ''}
     ${[['Para uma noite', false, 'Uma sessão curta, com as provas repartidas pela turma.'], ['Para uma tarde inteira', true, 'Dossiê completo, celular para vasculhar e a central julgando a teoria de vocês.']].map(([tit, longo, sub]) => {
       const l = E.casos.filter(c => !!c.longo === longo); if (!l.length) return '';
-      return `<h3>${tit}<small>${sub}</small></h3><div class="k-casos">${l.map((c, n) => { const q = trav[c.id]; return `<button data-c="${c.id}" class="${c.id === E.caso ? 'on' : ''}${q ? ' trancado' : ''}" aria-pressed="${c.id === E.caso}" ${eu.mestre && !q ? '' : 'disabled'}><b><i class="k-n">${n + 1}</i>${esc(c.titulo)}${q ? `<svg viewBox="0 0 48 48" class="k-cad" aria-label="já resolvido">${ICO2.fechado}</svg>` : ''}</b><small class="k-meta"><i>${esc(c.nivel)}</i><i>${esc(c.tempo)}</i></small><p>${q ? `${esc(q.join(' e '))} já ${q.length > 1 ? 'sabem' : 'sabe'} como esse caso termina.` : esc(c.resumo)}</p></button>` }).join('')}</div>` }).join('')}
+      return `<h3>${tit}<small>${sub}</small></h3><div class="k-casos">${l.map((c, n) => { const q = trav[c.id]; return `<div class="k-caso"><button data-c="${c.id}" class="${c.id === E.caso ? 'on' : ''}${q ? ' trancado' : ''}" aria-pressed="${c.id === E.caso}" ${eu.mestre && !q ? '' : 'disabled'}><b><i class="k-n">${n + 1}</i>${esc(c.titulo)}${q ? `<svg viewBox="0 0 48 48" class="k-cad" aria-label="já resolvido">${ICO2.fechado}</svg>` : ''}</b><small class="k-meta"><i>${esc(c.nivel)}</i><i>${esc(c.tempo)}</i></small><p>${q ? `${esc(q.join(' e '))} já ${q.length > 1 ? 'sabem' : 'sabe'} como esse caso termina.` : esc(c.resumo)}</p></button><button class="k-previa" data-pv="${c.id}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 8l26 16-26 16z"/></svg>Ouvir a chamada</button></div>` }).join('')}</div>` }).join('')}
     <h3>O jeito de jogar</h3>${E.longo
       ? `<div class="k-modos"><button data-x="aberto" class="${E.acesso === 'aberto' ? 'on' : ''}" aria-pressed="${E.acesso === 'aberto'}" ${eu.mestre ? '' : 'disabled'}><b>Tudo à mostra</b><p>Todo mundo lê todas as provas.</p></button><button data-x="dividido" class="${E.acesso === 'dividido' ? 'on' : ''}" aria-pressed="${E.acesso === 'dividido'}" ${eu.mestre ? '' : 'disabled'}><b>Cada um com a sua</b><p>As provas são repartidas. Para mostrar, tem que contar.</p></button></div>`
       : `<div class="k-modos"><button data-m="juntos" class="${E.modo === 'juntos' ? 'on' : ''}" aria-pressed="${E.modo === 'juntos'}" ${eu.mestre ? '' : 'disabled'}><b>Todos juntos</b><p>A turma inteira contra o mistério.</p></button><button data-m="infiltrado" class="${E.modo === 'infiltrado' ? 'on' : ''}" aria-pressed="${E.modo === 'infiltrado'}" ${eu.mestre ? '' : 'disabled'}><b>Infiltrado</b><p>Alguém da sala protege o culpado. De 4 pessoas para cima.</p></button></div>`}<button class="k-sair" data-do="sair">Sair da sala</button>`;
@@ -317,6 +318,15 @@
     }[u.t];
     abreVisor(`${voltaPara && voltaPara !== u.id ? '<button class="k-volta" data-volta>‹ Voltar</button>' : ''}<p class="k-de">${ico2(u.t)}${esc(u.papel || u.nome || u.com || '')}</p><h2>${esc(u.tit || u.nome)}</h2>${corpo ? corpo() : ''}${mostrar}`, 'v-' + u.t);
   }
+  let pedida = '';
+  function mostraPrevia(v) {
+    const posso = E.eu.mestre && !(E.trancados || {})[v.id];
+    abreVisor(`<p class="k-de">${ico2('doc')}Chamada do caso</p><h2>${esc(v.titulo)}</h2>
+      <ul class="k-fichas"><li><b>${esc(v.nivel)}</b><span>dificuldade</span></li><li><b>${esc(v.tempo.replace(' a ', '–').replace(' min', ' min'))}</b><span>duração</span></li><li><b>${v.provas}</b><span>provas</span></li><li><b>${v.longo ? v.perguntas : v.atos}</b><span>${v.longo ? 'perguntas' : 'atos'}</span></li></ul>
+      ${v.som ? player(v.som[0], v.som[1]) + lerTxt(v.som[2]) : ''}
+      <div class="k-doc"><p>${txtl(v.abertura)}</p>${v.recado ? `<p class="k-obs">${txtl(v.recado)}</p>` : ''}</div>
+      ${posso ? `<button class="b k-largo" data-pega="${v.id}">Investigar este caso</button>` : '<p class="k-dica">Quem criou a sala escolhe o caso.</p>'}`, 'v-previa');
+  }
   function abertura() {
     if (E.fase === 'dossie') { const d = D(); return abreVisor(`<p class="k-de">${ico2('doc')}Abertura do caso</p><h2>${esc(d.titulo)}</h2><div class="k-doc"><p>${txtl(d.abertura)}</p></div>${d.som ? player(d.som[0], d.som[1]) + lerTxt(d.som[2]) : ''}<p class="k-obs">${txtl(d.recado)}</p><button class="b k-largo" data-fecha>Começar</button>`, 'v-abre') }
     const c = E.caso, a = g(E.eu.id).areas;
@@ -327,6 +337,7 @@
     const p = t.closest('[data-por]'); if (p) { manda({ t: 'mostrar', id: p.dataset.por }); return fechaVisor() }
     const mo = t.closest('[data-mostra]'); if (mo) { manda({ t: 'mostrarun', id: mo.dataset.mostra }); return fechaVisor() }
     const ab = t.closest('[data-abre]'); if (ab) { voltaPara = abriu; return abreUnidade(ab.dataset.abre) }
+    const pg = t.closest('[data-pega]'); if (pg) { som.acerto(); manda({ t: 'config', caso: pg.dataset.pega }); return fechaVisor() }
     if (t.closest('[data-volta]')) return abreUnidade(voltaPara);
     const im = t.closest('.k-img'); if (im) { const z = im.classList.toggle('perto'); if (z) { const r = im.getBoundingClientRect(), x = (e.clientX - r.x) / r.width, y = (e.clientY - r.y) / r.height; im.scrollTo(im.scrollWidth * x - r.width / 2, im.scrollHeight * y - r.height / 2) } return }
     const b = t.closest('.k-player button'); if (b) toca(b.parentNode);
@@ -348,6 +359,7 @@
     if (d.i) return abreUnidade(d.i);
     if (d.a) { aba = d.a; som.tecla(); return pinta() }
     if (d.c) { som.tecla(); return manda({ t: 'config', caso: d.c }) }
+    if (d.pv) { som.carta(); pedida = d.pv; abreVisor('<p class="k-de">Abrindo a pasta...</p>', 'v-previa'); return manda({ t: 'previa', caso: d.pv }) }
     if (d.m) { som.tecla(); return manda({ t: 'config', modo: d.m }) }
     if (d.x) { som.tecla(); return manda({ t: 'config', acesso: d.x }) }
     if (d.g) { const x = g(+d.g); return recado(`${x.nome}: ${x.areas.length ? x.areas.map(a => E.areas[a]).join(' e ') : 'sem provas próprias'}${x.on ? '' : ' (fora do ar)'}`) }

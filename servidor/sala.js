@@ -32,6 +32,14 @@ export class Sala {
   passaMestre() { const n = this.jogam.find(x => x.on) || this.jogam[0]; this.mestre = n ? n.id : null }
   doMestre(g) { if (g.id !== this.mestre) throw new Error('Só quem comanda a sala pode fazer isso.') }
   // quem já conhece o fim deste caso?
+  // prévia: o que a turma pode ver antes de escolher. Nada além da abertura
+  previa(id) {
+    const c = acha(id); if (!c) return null;
+    const longo = DOSSIES.includes(c);
+    return { id: c.id, titulo: c.titulo, abertura: c.abertura, som: c.som, recado: longo ? c.recado : '',
+      nivel: typeof c.nivel === 'number' ? ['', 'Leve', 'Média', 'Puxada', 'Difícil', 'Impiedosa'][c.nivel] : c.nivel,
+      tempo: c.min ? `${c.min[0]} a ${c.min[1]} min` : '20 a 30 min', longo, atos: c.atos || 0, provas: longo ? (c.envelopes || []).reduce((n, e) => n + (e.itens?.length || 0), 0) + (c.aparelhos || []).reduce((n, x) => n + x.apps.reduce((k, p) => k + p.itens.length, 0), 0) : (c.provas || []).length, perguntas: longo ? c.pontos.length : 3 };
+  }
   conhece(id) { return this.jogam.filter(g => g.on && ['resolvido', 'revelado'].includes(g.feitos?.[id])).map(g => g.nome) }
   config(g, { caso, modo, acesso }) {
     this.doMestre(g); if (this.fase !== 'sala') return;

@@ -35,6 +35,7 @@ wss.on('connection', ws => {
       if (m.t === 'config') s.config(g, m); else if (m.t === 'comecar') s.comeca(g); else if (m.t === 'ato') s.proximoAto(g); else if (m.t === 'mostrar') s.mostra(g, m.id); else if (m.t === 'nota') s.nota(g, m.txt);
       else if (m.t === 'acusar') s.vota(g, m); else if (m.t === 'encerrar') s.encerra(g); else if (m.t === 'voltar') s.volta(g); else if (m.t === 'repartir') s.reparte(g);
       else if (m.t === 'ler') return manda(ws, { t: 'item', id: m.id, item: s.le(g, m.id) }); else if (m.t === 'abrir') { const r = s.abre(g, m); if (!r) return; manda(ws, { t: 'trava', id: m.id, ok: r.ok }); if (r.ok) wss.clients.forEach(o => { if (o.sala === s && o !== ws) manda(o, { t: 'abriu', nome: r.nome, por: g.nome }) }) }
+      else if (m.t === 'previa') { const v = s.previa(m.caso); if (v) manda(ws, { t: 'previa', previa: v }); return }
       else if (m.t === 'mostrarun') { const r = s.mostraUnidade(g, m.id); if (r) wss.clients.forEach(o => { if (o.sala === s && o !== ws) manda(o, { t: 'abriu', nome: r.nome, por: r.por }) }) } else if (m.t === 'teoria') await s.teoria(g, m.txt, () => atualiza(s)); else if (m.t === 'ajuda') s.ajuda(g); else if (m.t === 'revelar') s.revela(g);
       else if (m.t === 'sair') { s.sai(g); ws.g = ws.sala = null; if (!s.gente.length) salas.delete(s.codigo) } else return;
       atualiza(s);

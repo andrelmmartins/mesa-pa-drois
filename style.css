@@ -490,3 +490,18 @@ header{padding:14px 20px;gap:10px}header strong{font-size:28px}.ico{width:54px;h
 .k-casos button.on .k-meta i{background:var(--branco)}
 h1,h2,#caso h3,.k-casos b,.k-fim h2,.faixa h2{text-wrap:balance}
 #ex-num output{font-variant-numeric:tabular-nums}
+/* ---- prévia do caso */
+.k-caso{display:grid;position:relative}
+.k-caso>button[data-c]{width:100%;padding-bottom:14px}
+.k-casos .k-previa{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;width:100%;margin-top:-10px;padding:10px 12px 11px;background:var(--papel);border:4px solid transparent;border-top:0;border-radius:0 0 16px 16px;font:inherit;font-weight:700;font-size:.92rem;color:inherit;text-align:center;cursor:pointer}
+.k-casos .k-previa::before{content:"";position:absolute;left:14px;right:14px;top:0;border-top:2px dashed var(--linha);opacity:.5}
+.k-casos .k-previa{position:relative}
+.k-caso:has(.on) .k-previa{background:var(--sol);border-color:var(--ink);border-top:0}
+.k-caso:has(.trancado) .k-previa{opacity:.62}
+.k-previa svg{width:15px;height:15px;fill:currentColor;flex:none}
+.k-previa:active{transform:scale(.99)}
+.k-fichas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:0 0 16px}
+.k-fichas li{background:var(--creme);border:2px solid var(--linha);border-radius:12px;padding:8px 3px;display:flex;flex-direction:column;justify-content:center;gap:2px;text-align:center;min-width:0}
+.k-fichas b{display:block;font:800 clamp(.76rem,3.3vw,.95rem)/1.2 var(--f-tit);overflow-wrap:break-word}
+.k-fichas span{font-size:.72rem;opacity:.72}
+@media(prefers-reduced-motion:reduce){.k-previa:active{transform:none}}
