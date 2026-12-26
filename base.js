@@ -163,9 +163,15 @@ $('sorteia').onclick = () => {
   d.addEventListener('DOMContentLoaded', pinta);
 }
 
-// Filtros da capa
-$('filtros').onclick = e => {
-  const g = e.target.dataset.g; if (g === undefined) return; som.tecla();
-  [...$('filtros').children].forEach(b => { b.classList.toggle('on', b === e.target); b.setAttribute('aria-pressed', b === e.target) });
-  document.querySelectorAll('.faixa').forEach(f => f.hidden = !!g && f.dataset.g !== g);
-};
+// Filtros da capa: tipo de jogo e número de pessoas
+let tipo = '', somos = 0;
+function filtra() {
+  let n = 0;
+  document.querySelectorAll('.faixa').forEach(f => { f.hidden = !!tipo && f.dataset.g !== tipo || !!somos && (somos < +f.dataset.min || somos > +f.dataset.max); if (!f.hidden) n++ });
+  document.querySelectorAll('#filtros button').forEach(b => { const v = b.dataset.g === tipo; b.classList.toggle('on', v); b.setAttribute('aria-pressed', v) });
+  document.querySelectorAll('#gente button').forEach(b => { const v = +b.dataset.n === somos; b.classList.toggle('on', v); b.setAttribute('aria-pressed', v) });
+  $('vazio').hidden = n > 0; $('sorteia').disabled = !n;
+}
+$('filtros').onclick = e => { const g = e.target.dataset.g; if (g === undefined) return; som.tecla(); tipo = g; filtra() };
+$('gente').onclick = e => { const n = +e.target.dataset.n; if (!n) return; som.tecla(); somos = somos === n ? 0 : n; if (somos) { gente = somos; gravar('qtd', somos) } filtra() };
+addEventListener('DOMContentLoaded', filtra);

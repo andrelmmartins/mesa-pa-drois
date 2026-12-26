@@ -112,21 +112,11 @@
   document.addEventListener('visibilitychange', () => document.hidden && fase === 'corre' && pausa('Jogo pausado', [['Continuar', volta]]));
 
   function partida() {
-    js = nomes.map((n, i) => ({ nome: n.trim() || `Jogador ${i + 1}`, cartas: 0, vivo: true }));
+    js = Array.from({ length: G.n }, (_, i) => ({ nome: quem(i), cartas: 0, vivo: true }));
     montaTeclas(); inicio = 0; $('l-prep').hidden = true; $('l-jogo').hidden = false; rodada();
   }
   function prepara() { fase = 'fora'; $('l-prep').hidden = false; $('l-jogo').hidden = true; listaNomes() }
-  function listaNomes() {
-    $('nomes').replaceChildren(...nomes.map((n, i) => {
-      const d = document.createElement('div'), c = document.createElement('input');
-      c.id = 'nome' + i; c.value = n; c.maxLength = 14; c.autocomplete = 'off'; c.setAttribute('aria-label', `Nome do jogador ${i + 1}`);
-      c.onfocus = () => c.select(); c.oninput = () => { nomes[i] = c.value; gravar('nomes', nomes) }; d.append(c);
-      if (nomes.length > 2) { const x = document.createElement('button'); x.textContent = '×'; x.setAttribute('aria-label', `Remover jogador ${i + 1}`); x.onclick = () => { nomes.splice(i, 1); gravar('nomes', nomes); listaNomes() }; d.append(x) }
-      return d;
-    }));
-    $('mais').hidden = nomes.length >= 8;
-  }
-  $('mais').onclick = () => { nomes.push(`Jogador ${nomes.length + 1}`); gravar('nomes', nomes); listaNomes(); som.tecla() };
+  let G; const listaNomes = () => { G ??= turma($('l-prep'), 2, 8); G.refaz() };
   opcoesSemSom('meta', 3, v => meta = +v);
   opcoesSemSom('nivel', ler('nivel', 'normal'), v => {
     modo = v; gravar('nivel', v);
