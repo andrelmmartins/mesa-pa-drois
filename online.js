@@ -161,14 +161,21 @@
     <h3>Na sala</h3><ul class="k-lista">${jogam.map(x => `<li class="${x.on ? '' : 'off'}">${rosto(x.id, x.on ? 'feliz' : 'dorme')}<b>${esc(x.nome)}</b>${x.mestre ? '<small>comanda</small>' : ''}</li>`).join('')}${tel ? `<li class="tel"><b>Telão ligado</b></li>` : ''}</ul>${jogam.length < 2 ? '<p class="k-dica">Dá para investigar sozinho, mas o bom é com 3 pessoas ou mais.</p>' : ''}
     ${[['Para uma noite', false, 'Uma sessão curta, com as provas repartidas pela turma.'], ['Para uma tarde inteira', true, 'Dossiê completo, celular para vasculhar e a central julgando a teoria de vocês.']].map(([tit, longo, sub]) => {
       const l = E.casos.filter(c => !!c.longo === longo); if (!l.length) return '';
-      return `<h3>${tit}<small>${sub}</small></h3><div class="k-casos">${l.map((c, n) => { const q = trav[c.id]; return `<button data-c="${c.id}" class="${c.id === E.caso ? 'on' : ''}${q ? ' trancado' : ''}" aria-pressed="${c.id === E.caso}" ${eu.mestre && !q ? '' : 'disabled'}><b><i class="k-n">${n + 1}</i>${esc(c.titulo)}${q ? ' 🔒' : ''}</b><small>${esc(c.nivel)} <span aria-hidden="true">${'<i></i>'.repeat(c.estrelas)}</span> · ${esc(c.tempo)}</small><p>${q ? `${esc(q.join(' e '))} já ${q.length > 1 ? 'sabem' : 'sabe'} como esse caso termina.` : esc(c.resumo)}</p></button>` }).join('')}</div>` }).join('')}
+      return `<h3>${tit}<small>${sub}</small></h3><div class="k-casos">${l.map((c, n) => { const q = trav[c.id]; return `<button data-c="${c.id}" class="${c.id === E.caso ? 'on' : ''}${q ? ' trancado' : ''}" aria-pressed="${c.id === E.caso}" ${eu.mestre && !q ? '' : 'disabled'}><b><i class="k-n">${n + 1}</i>${esc(c.titulo)}${q ? `<svg viewBox="0 0 48 48" class="k-cad" aria-label="já resolvido">${ICO2.fechado}</svg>` : ''}</b><small class="k-meta"><i>${esc(c.nivel)}</i><i>${esc(c.tempo)}</i></small><p>${q ? `${esc(q.join(' e '))} já ${q.length > 1 ? 'sabem' : 'sabe'} como esse caso termina.` : esc(c.resumo)}</p></button>` }).join('')}</div>` }).join('')}
     <h3>O jeito de jogar</h3>${E.longo
       ? `<div class="k-modos"><button data-x="aberto" class="${E.acesso === 'aberto' ? 'on' : ''}" aria-pressed="${E.acesso === 'aberto'}" ${eu.mestre ? '' : 'disabled'}><b>Tudo à mostra</b><p>Todo mundo lê todas as provas.</p></button><button data-x="dividido" class="${E.acesso === 'dividido' ? 'on' : ''}" aria-pressed="${E.acesso === 'dividido'}" ${eu.mestre ? '' : 'disabled'}><b>Cada um com a sua</b><p>As provas são repartidas. Para mostrar, tem que contar.</p></button></div>`
       : `<div class="k-modos"><button data-m="juntos" class="${E.modo === 'juntos' ? 'on' : ''}" aria-pressed="${E.modo === 'juntos'}" ${eu.mestre ? '' : 'disabled'}><b>Todos juntos</b><p>A turma inteira contra o mistério.</p></button><button data-m="infiltrado" class="${E.modo === 'infiltrado' ? 'on' : ''}" aria-pressed="${E.modo === 'infiltrado'}" ${eu.mestre ? '' : 'disabled'}><b>Infiltrado</b><p>Alguém da sala protege o culpado. De 4 pessoas para cima.</p></button></div>`}<button class="k-sair" data-do="sair">Sair da sala</button>`;
   }
+  // crachá: o que esta pessoa cuida. Até três áreas viram etiquetas; mais que isso, uma frase
+  function cracha(a) {
+    if (!a?.length) return '';
+    return `<div class="k-cracha">${a.length > 3
+      ? '<p>Todas as áreas do caso são suas.</p>'
+      : `<p>${a.length > 1 ? 'Suas áreas' : 'Sua área'}</p><ul class="k-chips">${a.map(x => `<li>${ico(x)}${esc(E.areas[x])}</li>`).join('')}</ul>`}</div>`;
+  }
   function provas() {
     const f = E.eu, n = E.mesa.map(m => m.id);
-    return (E.segredo ? `<button class="segredo mini k-seg" id="k-seg"></button>` : '') + (E.provas.length ? `<h3>${g(f.id).areas.map(a => ico(a)).join('')}${g(f.id).areas.map(a => esc(E.areas[a])).join(', ').replace(/, ([^,]*)$/, ' e $1')}</h3><div class="k-grade">${[...E.provas].sort((x, y) => y.ato - x.ato).map((p, i) => cartao(p, i, (vistas.has(p.id) ? '' : ' nova') + (n.includes(p.id) ? ' posta' : ''))).join('')}</div>` : '<p class="k-dica">Você ficou sem provas próprias desta vez. Olhe a mesa e faça as perguntas certas.</p>') + (E.fase === 'jogo' && E.provas.length ? '<p class="k-dica">Só você vê estas provas. Leia, conte aos outros e escolha as que merecem ir para a mesa.</p>' : '');
+    return (E.segredo ? `<button class="segredo mini k-seg" id="k-seg"></button>` : '') + (E.provas.length ? cracha(g(f.id).areas) + `<div class="k-grade">${[...E.provas].sort((x, y) => y.ato - x.ato).map((p, i) => cartao(p, i, (vistas.has(p.id) ? '' : ' nova') + (n.includes(p.id) ? ' posta' : ''))).join('')}</div>` : '<p class="k-dica">Você ficou sem provas próprias desta vez. Olhe a mesa e faça as perguntas certas.</p>') + (E.fase === 'jogo' && E.provas.length ? '<p class="k-dica">Só você vê estas provas. Leia, conte aos outros e escolha as que merecem ir para a mesa.</p>' : '');
   }
   function mesa() {
     return `<button class="k-abre" data-do="abertura"><b>Como tudo começou</b><span>Ler e ouvir de novo</span></button>` + (E.mesa.length ? `<div class="k-grade">${E.mesa.map((p, i) => cartao(p, i)).join('')}</div>` : '<p class="k-dica">A mesa está vazia. Abra uma prova sua e toque em Pôr na mesa.</p>')
@@ -226,9 +233,23 @@
   function aparelhos() {
     return D().aparelhos.map(a => a.trava
       ? `<div class="k-cel-tela ${a.fundo}"><div class="k-lock"><b>${esc(a.nome)}</b><form data-trava="${a.id}"><label for="t-${a.id}">${esc(a.trava.perg)}</label><div><input id="t-${a.id}" ${a.trava.num ? `inputmode="numeric" maxlength="${a.trava.num}"` : 'maxlength="30"'} autocomplete="off"><button class="b">Abrir</button></div>${a.trava.erros ? `<p class="k-erro">${plural(a.trava.erros, 'tentativa errada', 'tentativas erradas')}${a.trava.dica ? '. ' + esc(a.trava.dica) : ''}</p>` : ''}</form></div></div>`
-      : `<div class="k-cel-tela ${a.fundo} aberto"><div class="k-hora"><b>${esc(a.hora)}</b><span>${esc(a.data)}</span></div><div class="k-apps">${a.apps.map(p => `<button data-i="${p.id}" class="${meuD(p) ? '' : 'alheia'}"><i class="${p.tipo}">${ICOAPP[p.tipo] || ''}</i><span>${esc(p.nome)}</span>${p.n ? `<em>${p.n}</em>` : ''}${selo(p)}</button>`).join('')}</div><p class="k-nome-cel">${esc(a.nome)}</p></div>`).join('');
+      : `<div class="k-cel-tela ${a.fundo} aberto"><div class="k-hora"><b>${esc(a.hora)}</b><span>${esc(a.data)}</span></div><div class="k-apps">${a.apps.map(p => `<button data-i="${p.id}" class="${meuD(p) ? '' : 'alheia'}"><i class="${p.tipo}">${icoApp(p.tipo)}</i><span>${esc(p.nome)}</span>${p.n ? `<em>${p.n}</em>` : ''}${selo(p)}</button>`).join('')}</div><p class="k-nome-cel">${esc(a.nome)}</p></div>`).join('');
   }
-  const ICOAPP = { conversas: '💬', fotos: '🖼', ligacoes: '📞', notas: '📝', banco: '💳', corridas: '🚗', mapa: '📍', casa: '🔑', arquivos: '📁', email: '✉', trilha: '📍' };
+  // ícones dos aplicativos, desenhados: nada de emoji
+  const APPD = {
+    conversas: 'M6 8h36v24H20L10 42V32H6z',
+    fotos: 'M6 10h36v28H6zm4 4v20h28V14zm2 18l7-8 5 5 6-7 8 10zm3-9a3 3 0 1 1 0-6 3 3 0 0 1 0 6z',
+    ligacoes: 'M15 6l7 9-5 5q4 8 11 12l5-5 9 7-5 8q-14-1-23-10T7 11z',
+    notas: 'M10 5h22l8 8v30H10zM31 5v9h9|M17 22h16v3H17zM17 30h11v3H17z',
+    banco: 'M5 10h38v28H5zm4 4v4h30v-4z|M9 27h12v5H9zM30 27h9v3h-9z',
+    corridas: 'M10 23l4-11h20l4 11v13h-7v-4H17v4h-7zm7-9l-2 7h18l-2-7z|M17 29a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5zM31 29a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z',
+    casa: 'M24 5L6 20h5v21h10V29h6v12h10V20h5z',
+    arquivos: 'M5 10h14l4 5h20v26H5z',
+    email: 'M5 11h38v26H5z|M7 14l17 12 17-12v3L24 30 7 17z',
+    mapa: 'M24 4c-7 0-12 5-12 12 0 9 12 26 12 26s12-17 12-26c0-7-5-12-12-12z|M24 21a5 5 0 1 1 0-10 5 5 0 0 1 0 10z',
+    trilha: 'M24 4c-7 0-12 5-12 12 0 9 12 26 12 26s12-17 12-26c0-7-5-12-12-12z|M24 21a5 5 0 1 1 0-10 5 5 0 0 1 0 10z'
+  };
+  const icoApp = t => { const d = (APPD[t] || APPD.arquivos).split('|'); return `<svg viewBox="0 0 48 48" aria-hidden="true"><path fill-rule="evenodd" d="${d[0]}"/>${d[1] ? `<path d="${d[1]}" class="v"/>` : ''}</svg>` };
   function quadro() {
     const d = D();
     return `<h3>O que a central já aceitou</h3><ul class="k-check">${d.perguntas.map(p => `<li class="${p.ok ? 'ok' : ''}"><i>${p.ok ? '✓' : ''}</i><span>${esc(p.txt)}</span></li>`).join('')}</ul>
