@@ -72,7 +72,7 @@ export class Sala {
   volta(g) { this.doMestre(g); if (this.fase === 'sala') return; this.fase = 'sala'; if (this.d?.fim || this.resultado) this.gente.forEach(x => { x.feitos = { ...x.feitos, [this.caso]: this.d ? this.d.fim.como : this.resultado.certo.quem ? 'resolvido' : 'revelado' } }); this.gente = this.gente.filter(x => x.on); this.gente.forEach(x => { x.areas = [] }); this.votos = {}; this.mesa = []; this.notas = []; this.infiltrado = null; this.resultado = null; this.d = null }
   // ---- casos longos
   abre(g, m) { if (this.fase !== 'dossie' || this.d.fim) return; const r = D.abre(this.c, this.d, m.id, m.resp); if (r?.ok) D.reparte(this.c, this.d, this.jogam.filter(x => x.on).map(x => x.id)); return r }
-  mostraUnidade(g, id) { if (this.fase === 'dossie' && this.d.donos[id] === g.id && !this.d.mostrados.includes(id)) this.d.mostrados.push(id) }
+  mostraUnidade(g, id) { if (this.fase !== 'dossie' || this.d.donos[id] !== g.id || this.d.mostrados.includes(id)) return; this.d.mostrados.push(id); const x = D.le(this.c, this.d, g, id); return x && { nome: x.tit || x.nome, por: g.nome } }
   le(g, id) { return this.fase === 'dossie' ? D.le(this.c, this.d, g, id) : null }
   async teoria(g, txt, avisa) { if (this.fase !== 'dossie' || g.telao || this.d.fim || this.d.pensando) return; const d = this.d; d.pensando = true; const p = D.teoria(this.c, d, g, txt); avisa(); try { await Promise.all([p, new Promise(f => setTimeout(f, process.env.RAPIDO ? 30 : 1600))]) } finally { d.pensando = false } }
   ajuda(g) { if (this.fase !== 'dossie' || g.telao || this.d.fim || this.d.pensando) return; this.d.chat.push({ de: g.id, nome: g.nome, txt: 'Ajuda' }); D.pedeAjuda(this.c, this.d) }

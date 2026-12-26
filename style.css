@@ -439,3 +439,7 @@ header{padding:14px 20px;gap:10px}header strong{font-size:28px}.ico{width:54px;h
 .k-papel hr{border:0;border-top:2px dashed var(--linha);margin:12px 0}
 .k-estrela{color:var(--sol);-webkit-text-stroke:1.5px var(--ink);paint-order:stroke fill}
 .v-chat .k-de{display:none}
+.k-casos b .k-n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--creme);font-style:normal;font-size:.78rem;font-weight:700;margin-right:7px;vertical-align:1px}
+.k-casos button.on b .k-n{background:var(--brasa)}
+#caso h3:has(small){display:block}
+#caso h3 small{display:block;font:400 .78rem/1.35 var(--f-txt);opacity:.75;margin-top:3px}

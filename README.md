@@ -4,7 +4,7 @@ Coleção de 35 jogos de festa para 1 a 8 pessoas, no mesmo celular ou tablet, e
 
 | Jogo | O que é | Pessoas |
 | --- | --- | --- |
-| Caso da Vez | Investigação online. Cada celular guarda uma parte do crime. | 2 a 8, cada um no seu celular |
+| Caso da Vez | Investigação online: sete casos, de meia hora a duas horas e meia. | 1 a 8, cada um no seu celular |
 | Letra Quente | Diga a palavra, trave a letra e passe a vez em 10 segundos. | 2 a 8 |
 | Céu Aberto | Dê uma pista. Quem ouve arrasta o sol até o ponto secreto. | 2 a 8 |
 | Escadinha | Vá de uma palavra a outra trocando uma letra por vez. | 1 a 2 |
@@ -44,15 +44,33 @@ Coleção de 35 jogos de festa para 1 a 8 pessoas, no mesmo celular ou tablet, e
 
 A pasta `servidor/` é um programa Node com WebSocket que guarda as salas na memória, sem banco de dados. Está no Render (serviço `mesa-pa-drois-salas`, plano grátis) e sobe sozinho a cada push que mexe nela. No plano grátis ele dorme sem uso, e a primeira sala do dia demora até um minuto.
 
-- `servidor/casos.js`: histórias, suspeitos, provas e soluções
+São dois tamanhos de caso:
+
+- **Casos de uma noite** (`servidor/casos.js`): três histórias de 20 a 30 minutos, em dois atos, com as provas repartidas por área e uma acusação no fim. Tem modo Infiltrado.
+- **Casos longos** (`servidor/dossies/`): quatro dossiês de 1 a 2 horas e meia, com envelopes lacrados por charada, celular da vítima para vasculhar e uma central que lê a teoria escrita em texto livre e diz o que ficou de pé. A turma pode pedir `Ajuda` e ganha de 1 a 5 estrelas no fim.
+
+| Caso | Nível | Duração |
+| --- | --- | --- |
+| A Última Corrida | 3 de 5 | 60 a 80 min |
+| O Apagão do 1102 | 4 de 5 | 80 a 100 min |
+| A Botija do Capitão Brasa | 4 de 5 | 100 a 120 min |
+| Maresia | 5 de 5 | 120 a 150 min |
+
+Arquivos:
+
+- `servidor/casos.js`: histórias curtas, suspeitos, provas e soluções
+- `servidor/dossies/`: os casos longos. `forma.js` tem o jeito curto de escrever documentos, conversas e aplicativos
+- `servidor/dossie.js`: o andamento de um caso longo (travas, quem vê o quê, estrelas)
+- `servidor/juiz.js`: lê a teoria e diz o que está provado. Funciona sozinho; com `GROQ_API_KEY` no Render, a central entende respostas escritas de outro jeito e responde melhor
+- `servidor/contas.js` e `contas/`: as contas ficam numa Neon Function, com a lógica toda em `contas/banco.sql`. Guardam o nome, a senha e os casos já encerrados, para o cadeado não deixar ninguém repetir um caso que já sabe o fim
 - `servidor/sala.js`: regras da sala. Só o que passa por `visao()` chega ao jogador
 - `online.js`: a tela do jogo
 - `casos/`: imagens e áudios das provas
-- `ferramentas/`: programas que desenham as imagens e tratam os áudios. As falas foram feitas no ElevenLabs
+- `ferramentas/`: programas que desenham as imagens (`provas.py`, `provas2.py`) e tratam os áudios (`som.py`, `som2.py`). As falas foram feitas no ElevenLabs
 
-Para testar no computador: `cd servidor && npm install && npm start`, abra o site em `localhost` e grave `mpd-servidor` com `"ws://localhost:8787"` no localStorage.
+Para testar no computador: `cd servidor && npm install && npm start`, abra o site em `localhost` e grave `mpd-servidor` com `"ws://localhost:8788"` no localStorage.
 
-As soluções ficam no repositório, então quem ler `servidor/casos.js` estraga a surpresa.
+As soluções ficam no repositório, então quem ler `servidor/casos.js` ou `servidor/dossies/` estraga a surpresa.
 
 ## Publicar na Vercel
 
