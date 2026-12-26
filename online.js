@@ -39,6 +39,7 @@
 
   // ---------- conexão
   function liga(pedido) {
+    if (/claude/.test(location.hostname)) return diz('Este jogo é online e só funciona no site: mesa-pa-drois.vercel.app');
     quer = pedido; clearTimeout(volta); if (ws && ws.readyState < 2) { if (ws.readyState === 1) manda(pedido); return }
     ocupa(true); clearTimeout(lento); lento = setTimeout(() => { if (!E) diz('Acordando o servidor. Na primeira vez pode levar até um minuto.') }, 2500);
     const w = ws = new WebSocket(SERVIDOR);

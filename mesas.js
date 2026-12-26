@@ -108,32 +108,33 @@
 }
 // Memória: os pares são os personagens da capa
 {
-  let tam = 16, vez, pts, abertas, trava, falta;
+  let tam = 16, vez, pts, abertas, trava, falta, lances;
   const T = telaJogo({
     id: 'memoria', nome: 'Memória', cor: '#f0a6e6', aoSair: () => { trava = true },
     regras: ['Na sua vez, vire duas cartas.', 'Formou par? As cartas são suas e você joga de novo.', 'Não formou? Decore e passe a vez.', 'Ganha quem juntar mais pares.'],
-    prep: `<h2>Onde estava mesmo?</h2><div class="quem-joga"></div><p>Cartas</p><div id="m-tam" class="opcoes"><button data-v="12">12</button><button data-v="16">16</button><button data-v="24">24</button></div><button class="b" id="m-ir">Começar</button>`,
+    prep: `<h2>Onde estava mesmo?</h2><div class="turma"></div><p>Cartas</p><div id="m-tam" class="opcoes"><button data-v="12">12</button><button data-v="16">16</button><button data-v="24">24</button></div><button class="b" id="m-ir">Começar</button>`,
     mesa: `<div class="placar"></div><div id="m-mesa"></div><p class="fala" aria-live="polite"></p>`
   });
+  const G = turma(T.prep, 1, 8);
   opcoesSemSom('m-tam', tam, v => tam = +v);
   $('m-ir').onclick = comeca;
-  const placar = () => T.placar([0, 1].map(i => [`${quem(i)}: ${pts[i]}`, i === vez]));
+  const placar = () => T.placar(G.n === 1 ? [[plural(lances, 'tentativa', 'tentativas')], [plural(pts[0], 'par', 'pares'), 1]] : pts.map((p, i) => [`${quem(i)}: ${p}`, i === vez]));
   function comeca() {
     const f = embaralha([...document.querySelectorAll('.faixa')]).slice(0, tam / 2);
     $('m-mesa').innerHTML = embaralha([...f, ...f]).map((a, i) => { const id = a.hash.slice(1); return `<button class="cm" data-p="${id}" aria-label="Carta ${i + 1}"><span><i></i><i style="--f:var(--j-${id})"><svg viewBox="-14 -6 148 130">${a.querySelector('svg').innerHTML}</svg></i></span></button>` }).join('');
-    vez = Math.random() * 2 | 0; pts = [0, 0]; abertas = []; trava = false; falta = tam / 2; T.abre(); som.carta(); placar(); T.fala(`${quem(vez)} começa. Vire duas cartas.`);
+    vez = Math.random() * G.n | 0; pts = Array(G.n).fill(0); lances = 0; abertas = []; trava = false; falta = tam / 2; T.abre(); som.carta(); placar(); T.fala(G.n === 1 ? 'Vire duas cartas.' : `${quem(vez)} começa. Vire duas cartas.`);
   }
   $('m-mesa').onclick = e => {
     const c = e.target.closest('.cm'); if (!c || trava || c.classList.contains('vira-se')) return;
     c.classList.add('vira-se'); som.carta(); vibra(15); abertas.push(c); if (abertas.length < 2) return;
-    const [a, b] = abertas; abertas = []; trava = true;
+    const [a, b] = abertas; abertas = []; trava = true; lances++;
     if (a.dataset.p === b.dataset.p) return setTimeout(() => {
-      if (T.mesa.hidden) return; [a, b].forEach(x => { x.style.setProperty('--dono', CORES2[vez]); x.classList.add('par'); estouro(x, ['#fff', '#34111f']) });
+      if (T.mesa.hidden) return; [a, b].forEach(x => { x.style.setProperty('--dono', CORES8[vez]); x.classList.add('par'); estouro(x, ['#fff', '#34111f']) });
       pts[vez]++; falta--; som.acerto(); vibra([30, 30, 50]); placar(); trava = false;
-      if (falta) return T.fala(`Par! ${quem(vez)} joga de novo.`);
-      trava = true; T.fala('Acabou!'); setTimeout(() => { if (T.mesa.hidden) return; const g = pts[0] === pts[1] ? -1 : +(pts[1] > pts[0]); festa(); aviso(g < 0 ? 'Empate!' : `${quem(g)} venceu!`, `<p>${esc(quem(0))} ${pts[0]}, ${esc(quem(1))} ${pts[1]}.</p>`, [['Jogar de novo', comeca], ['Mudar o jogo', () => T.fecha()]]) }, 800);
+      if (falta) return T.fala(G.n === 1 ? 'Par!' : `Par! ${quem(vez)} joga de novo.`);
+      trava = true; T.fala('Acabou!'); setTimeout(() => { if (T.mesa.hidden) return; if (G.n > 1) return podio(T, pts, p => plural(p, 'par', 'pares'), comeca); const r = ler('rec-mem' + tam, 0), novo = !r || lances < r; if (novo) gravar('rec-mem' + tam, lances); festa(); aviso(plural(lances, 'tentativa', 'tentativas'), `<p>${novo ? 'Novo recorde com estas cartas!' : `Seu recorde é ${r}.`}</p>`, [['Jogar de novo', comeca], ['Mudar o jogo', () => T.fecha()]]) }, 800);
     }, 420);
-    setTimeout(() => { if (T.mesa.hidden || !a.isConnected) return; a.classList.remove('vira-se'); b.classList.remove('vira-se'); som.pula(); vez = 1 - vez; trava = false; placar(); T.fala(`Vez de ${quem(vez)}.`) }, 1150);
+    setTimeout(() => { if (T.mesa.hidden || !a.isConnected) return; a.classList.remove('vira-se'); b.classList.remove('vira-se'); som.pula(); vez = (vez + 1) % G.n; trava = false; placar(); T.fala(G.n === 1 ? 'Tente outro par.' : `Vez de ${quem(vez)}.`) }, 1150);
   };
 }
 // Conta Rápida: tela dividida, os dois ao mesmo tempo

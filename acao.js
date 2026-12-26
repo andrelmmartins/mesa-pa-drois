@@ -1,21 +1,22 @@
 // Cofre do Milhão: escada de prêmios de mentirinha
 {
-  const DEGRAUS = [1e3, 5e3, 1e4, 25e3, 5e4, 1e5, 2e5, 35e4, 5e5, 1e6], rs = v => 'R$ ' + v.toLocaleString('pt-BR');
+  const DEGRAUS = [1e3, 5e3, 1e4, 25e3, 5e4, 1e5, 2e5, 35e4, 5e5, 1e6], rs = v => 'R$ ' + v.toLocaleString('pt-BR'), curto = v => v >= 1e6 ? '1 mi' : v >= 1e3 ? `${(v / 1e3).toLocaleString('pt-BR')} mil` : `${v}`;
   const tiras = Object.fromEntries(Object.entries(PERGUNTAS).map(([n, t]) => [n, baralho(t.split('\n').map(l => l.split('|')))]));
   let js, vez, perg, ops, sel, fora, preso;
   const T = telaJogo({
     id: 'cofre', nome: 'Cofre do Milhão', cor: '#5fcf92', aoSair: () => { preso = true },
     regras: ['Cada um sobe a própria escada de 10 perguntas, até o milhão de mentirinha. Vocês se revezam.', 'Toque numa resposta e depois em Confirmar.', 'Acertou, o prêmio sobe. Errou, você sai com metade do que tinha.', 'Pode parar quando quiser e guardar tudo no cofre.', 'Cada um tem três ajudas, uma vez cada: Tirar duas elimina respostas erradas, Trocar sorteia outra pergunta e Segunda chance perdoa um erro.', 'Ganha quem terminar com mais dinheiro.'],
-    prep: `<h2>Até onde você arrisca?</h2><div class="quem-joga"></div><p class="dica">Dez perguntas cada vez mais difíceis. O prêmio é de mentirinha, o orgulho é de verdade.</p><button class="b" id="r-ir">Começar</button>`,
+    prep: `<h2>Até onde você arrisca?</h2><div class="turma"></div><p class="dica">Dez perguntas cada vez mais difíceis. O prêmio é de mentirinha, o orgulho é de verdade.</p><button class="b" id="r-ir">Começar</button>`,
     mesa: `<div class="placar"></div><div id="r-escada"></div><div class="palavrao pergunta"><b></b></div><div id="r-ops"></div><div id="r-ajuda"></div><p class="fala" aria-live="polite"></p><div class="bots"></div>`
   });
+  const G = turma(T.prep, 1, 8);
   $('r-ir').onclick = comeca;
-  function comeca() { js = [0, 1].map(() => ({ n: 0, valor: 0, fim: false, aj: { duas: 1, troca: 1, chance: 1 } })); vez = 0; T.abre(); aviso(`Vez de ${quem(0)}`, `<p>A primeira pergunta vale ${rs(DEGRAUS[0])}.</p>`, [['Abrir o cofre', turno]]) }
+  function comeca() { js = Array.from({ length: G.n }, () => ({ n: 0, valor: 0, fim: false, aj: { duas: 1, troca: 1, chance: 1 } })); vez = 0; T.abre(); aviso(`Vez de ${quem(0)}`, `<p>A primeira pergunta vale ${rs(DEGRAUS[0])}.</p>`, [['Abrir o cofre', turno]]) }
   function turno() { nova(); T.fala(`Valendo ${rs(DEGRAUS[js[vez].n])}.`) }
   function nova() { const n = js[vez].n; perg = tiras[n < 4 ? 'facil' : n < 7 ? 'medio' : 'dificil'](); ops = embaralha(perg.slice(1)); sel = null; fora = []; preso = false; js[vez].segunda = false; $('r-escada').dataset.n = n; T.q('.pergunta b').textContent = perg[0]; reinicia(T.q('.pergunta'), 'vira'); som.carta(); pinta() }
   function pinta(certa, errada) {
     const j = js[vez];
-    T.placar([0, 1].map(i => [`${quem(i)}: ${rs(js[i].valor)}`, i === vez]));
+    T.placar(js.map((j, i) => [`${quem(i)}: ${G.n > 3 ? curto(j.valor) : rs(j.valor)}`, i === vez]));
     $('r-escada').innerHTML = DEGRAUS.map((d, i) => `<i class="${i < j.n ? 'tem' : i === j.n ? 'agora' : ''}"></i>`).join('');
     $('r-ops').replaceChildren(...ops.map(o => { const b = document.createElement('button'); b.textContent = o; b.className = o === certa ? 'boa' : o === errada ? 'ruim' : fora.includes(o) ? 'fora' : o === sel ? 'sel' : ''; b.disabled = preso || fora.includes(o); b.setAttribute('aria-pressed', o === sel); b.onclick = () => { sel = o; som.tecla(); vibra(12); pinta() }; return b }));
     const A = { duas: 'Tirar duas', troca: 'Trocar', chance: 'Segunda chance' };
@@ -49,11 +50,11 @@
   }
   function segue() {
     if (js.every(j => j.fim)) return T.botoes(['Ver resultado', () => {
-      const [a, b] = js, g = a.valor === b.valor ? -1 : +(b.valor > a.valor); festa();
-      aviso(g < 0 ? 'Empate!' : `${quem(g)} venceu!`, `<p>${[0, 1].map(i => `${esc(quem(i))}: ${rs(js[i].valor)}`).join('<br>')}</p>`, [['Jogar de novo', comeca], ['Mudar o jogo', () => T.fecha()]]);
+      if (G.n > 1) return podio(T, js.map(j => j.valor), rs, comeca); festa();
+      aviso(`Você levou ${rs(js[0].valor)}`, `<p>${js[0].n === DEGRAUS.length ? 'O milhão inteiro! Agora falta o de verdade.' : `Acertou ${js[0].n} de 10.`}</p>`, [['Jogar de novo', comeca], ['Mudar o jogo', () => T.fecha()]]);
     }]);
-    if (!js[1 - vez].fim) vez = 1 - vez;
-    T.botoes([`Vez de ${quem(vez)}`, turno]);
+    do vez = (vez + 1) % G.n; while (js[vez].fim);
+    T.botoes([G.n > 1 ? `Vez de ${quem(vez)}` : 'Próxima pergunta', turno]);
   }
 }
 // Disco Doido: hóquei de mesa com dois rebatedores

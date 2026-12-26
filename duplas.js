@@ -4,30 +4,32 @@
   let cat, eu, vez, perg;
   const T = telaJogo({
     id: 'quemsou', nome: 'Quem Sou Eu', cor: '#4cc9b8',
-    regras: ['Escolham a categoria. Cada um recebe um personagem que só o outro pode ver.', 'Segure o cartão do outro para lembrar quem ele é. Não espie o seu!', 'Na sua vez, faça uma pergunta de sim ou não: "Eu ainda estou vivo?"', 'Se a resposta for sim, pergunte de novo. Se for não, passa a vez.', 'Acha que sabe? Toque em Descobri e diga em voz alta. Errar passa a vez.', 'Ganha quem descobrir primeiro.'],
-    prep: `<h2>Quem está na sua testa?</h2><div class="quem-joga"></div><p>Escolha a categoria</p><div id="q-cats" class="cats">${cats.map((c, i) => `<button style="--i:${i}" data-c="${c}">${c}</button>`).join('')}</div>`,
-    mesa: `<div class="placar"></div><div class="testas"><button class="segredo"></button><button class="segredo"></button></div><p class="fala" aria-live="polite"></p><div class="bots"></div>`
+    regras: ['Escolham a categoria. Cada um recebe um personagem que só os outros podem ver.', 'Segure o cartão de alguém para lembrar quem é. Não espie o seu!', 'Na sua vez, faça uma pergunta de sim ou não: "Eu ainda estou vivo?"', 'Se a resposta for sim, pergunte de novo. Se for não, passa a vez.', 'Acha que sabe? Toque em Descobri e diga em voz alta. Errar passa a vez.', 'Ganha quem descobrir primeiro.'],
+    prep: `<h2>Quem está na sua testa?</h2><div class="turma"></div><p>Escolha a categoria</p><div id="q-cats" class="cats">${cats.map((c, i) => `<button style="--i:${i}" data-c="${c}">${c}</button>`).join('')}</div>`,
+    mesa: `<div class="placar"></div><div class="testas"></div><p class="fala" aria-live="polite"></p><div class="bots"></div>`
   });
   const pega = () => tiras[cat === 'Surpresa' ? embaralha(Object.keys(QUEM))[0] : cat]();
   $('q-cats').onclick = e => { const c = e.target.dataset.c; if (c) { cat = c; som.tecla(); estouro(e.target, ['#fff', '#34111f']); comeca() } };
+  const G = turma(T.prep, 2, 8), mesaT = T.q('.testas'), ainda = () => eu.map((_, i) => i).filter(i => !achou.includes(i)); let achou;
   function comeca() {
-    eu = [pega()]; do eu[1] = pega(); while (eu[1] === eu[0]);
-    vez = Math.random() * 2 | 0; perg = [0, 0]; T.abre(); som.carta();
-    const c = T.mesa.querySelectorAll('.segredo');
-    [0, 1].forEach(i => { segredo(c[i], `${quem(i)} é...`, eu[i]); c[i].style.setProperty('--i', i); reinicia(c[i], 'vira') });
-    aviso(cat, `<p>Cada um vê só o cartão do outro. ${esc(quem(1))} segura o cartão de ${esc(quem(0))}, e ${esc(quem(0))} segura o de ${esc(quem(1))}.</p>`, [['Vamos lá', turno]]);
+    eu = []; while (eu.length < G.n) { const p = pega(); if (!eu.includes(p)) eu.push(p) }
+    vez = Math.random() * G.n | 0; perg = Array(G.n).fill(0); achou = []; T.abre(); som.carta(); mesaT.classList.toggle('muitas', G.n > 2);
+    mesaT.replaceChildren(...eu.map((e, i) => { const c = document.createElement('button'); c.className = 'segredo'; segredo(c, `${quem(i)} é...`, e); c.style.setProperty('--i', i); reinicia(c, 'vira'); return c }));
+    aviso(cat, G.n === 2 ? `<p>Cada um vê só o cartão do outro. ${esc(quem(1))} segura o cartão de ${esc(quem(0))}, e ${esc(quem(0))} segura o de ${esc(quem(1))}.</p>` : '<p>Cada pessoa sai de perto enquanto a turma segura o cartão dela e vê quem ela é. Ninguém olha o próprio!</p>', [['Vamos lá', turno]]);
   }
+  const passaVez = () => { do vez = (vez + 1) % G.n; while (achou.includes(vez)) };
   function turno() {
-    T.placar([0, 1].map(i => [`${quem(i)}: ${perg[i]}`, i === vez]));
+    T.placar(eu.map((_, i) => [`${quem(i)}: ${achou.includes(i) ? `${achou.indexOf(i) + 1}º` : perg[i]}`, i === vez]));
     T.fala(`${quem(vez)}, faça uma pergunta de sim ou não.`);
-    T.botoes(['Foi não', () => { perg[vez]++; vez = 1 - vez; som.pula(); turno() }, 'claro'], ['Foi sim', () => { perg[vez]++; som.acerto(); vibra(25); turno(); T.fala(`Boa! ${quem(vez)} pergunta de novo.`) }, 'claro'], ['Descobri!', chuta]);
+    T.botoes(['Foi não', () => { perg[vez]++; passaVez(); som.pula(); turno() }, 'claro'], ['Foi sim', () => { perg[vez]++; som.acerto(); vibra(25); turno(); T.fala(`Boa! ${quem(vez)} pergunta de novo.`) }, 'claro'], ['Descobri!', chuta]);
   }
   function chuta() {
     som.acende();
-    aviso('Diga em voz alta!', `<p>${esc(quem(1 - vez))} confere: ${esc(quem(vez))} acertou quem é?</p>`, [['Acertou', () => {
-      perg[vez]++; festa();
-      aviso(`${quem(vez)} descobriu!`, `<p>${esc(quem(vez))} era <b>${esc(eu[vez])}</b> e precisou de ${perg[vez]} pergunta${perg[vez] === 1 ? '' : 's'}.<br>${esc(quem(1 - vez))} era <b>${esc(eu[1 - vez])}</b>.</p>`, [['Jogar de novo', comeca], ['Trocar categoria', () => T.fecha()]]);
-    }], ['Errou', () => { perg[vez]++; vez = 1 - vez; som.erro(); turno() }]]);
+    aviso('Diga em voz alta!', `<p>${G.n === 2 ? esc(quem(1 - vez)) + ' confere' : 'A turma confere'}: ${esc(quem(vez))} acertou quem é?</p>`, [['Acertou', () => {
+      const q = vez; perg[q]++; achou.push(q); festa(); mesaT.children[q].disabled = true; mesaT.children[q].onpointerdown = null; mesaT.children[q].innerHTML = `<b>${esc(eu[q])}</b><small>${esc(quem(q))} descobriu</small>`;
+      const r = ainda(), fim = [['Jogar de novo', comeca], ['Trocar categoria', () => T.fecha()]];
+      aviso(`${quem(q)} descobriu!`, `<p>${esc(quem(q))} era <b>${esc(eu[q])}</b> e precisou de ${plural(perg[q], 'pergunta', 'perguntas')}.${r.length === 1 ? `<br>${esc(quem(r[0]))} era <b>${esc(eu[r[0]])}</b>.` : ''}</p>`, r.length > 1 ? [['Continuar sem essa pessoa', () => { passaVez(); turno() }], ...fim.slice(0, 1)] : fim);
+    }], ['Errou', () => { perg[vez]++; passaVez(); som.erro(); turno() }]]);
   }
 }
 // Combinou?

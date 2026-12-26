@@ -1,26 +1,58 @@
 # Mesa pa Drois
 
-Dezenove jogos de festa para duas pessoas para o celular, em HTML, CSS e JavaScript puros, sem build.
+Coleção de 35 jogos de festa para 1 a 8 pessoas, no mesmo celular ou tablet, em HTML, CSS e JavaScript puros, sem build. O **Caso da Vez** é online: cada pessoa entra com o próprio celular.
 
-- **Letra Quente**: 10 segundos para dizer uma palavra, travar a letra e passar a vez. Modo normal com 20 letras e difícil com 23 (Q, X e Z).
-- **Céu Aberto**: uma pessoa dá a pista, a outra arrasta o sol até o ponto secreto.
-- **Escadinha**: de uma palavra a outra trocando uma letra por vez, com roleta de letras.
-- **Cochicho**: pistas de uma palavra só, contra o tempo.
-- **Quem Sou Eu**: um personagem por pessoa, perguntas de sim ou não.
-- **Rabisco**: desenhar com o dedo para o outro adivinhar.
-- **Só no Gesto**: mímica contra o tempo.
-- **Combinou**: respostas secretas para ver se a dupla pensa igual.
-- **Quadradinho**: ligar pontos e fechar quadrados.
-- **Velha sem Fim**: três em linha, com só três peças para cada um.
-- **Salve a Galinha**: adivinhar a palavra antes que os balões estourem.
-- **Memória**: pares com os personagens dos outros jogos.
-- **Conta Rápida**: contas na tela dividida, os dois ao mesmo tempo.
-- **Cofre do Milhão**: quiz de dez perguntas com três ajudas.
-- **Disco Doido**: hóquei de mesa.
-- **Minhocão**: minhoca em duelo ou sozinho.
-- **Dedo Ligeiro**: corrida de toques e reflexo.
-- **Solta o Som**: reconhecer melodias em domínio público.
-- **Canta Aí**: cantar uma música que tenha a palavra.
+| Jogo | O que é | Pessoas |
+| --- | --- | --- |
+| Caso da Vez | Investigação online. Cada celular guarda uma parte do crime. | 2 a 8, cada um no seu celular |
+| Letra Quente | Diga a palavra, trave a letra e passe a vez em 10 segundos. | 2 a 8 |
+| Céu Aberto | Dê uma pista. Quem ouve arrasta o sol até o ponto secreto. | 2 a 8 |
+| Escadinha | Vá de uma palavra a outra trocando uma letra por vez. | 1 a 2 |
+| Cochicho | Pista de uma palavra só. O tempo está correndo. | 2 a 8 |
+| Quem Sou Eu | Um personagem na sua testa. Descubra só com sim ou não. | 2 a 8 |
+| Rabisco | Desenhe com o dedo e torça para o outro entender. | 2 a 8 |
+| Só no Gesto | Mímica contra o relógio, sem dar um pio. | 2 a 8 |
+| Combinou | Respondam em segredo e vejam se pensam igual. | 2 |
+| Quadradinho | Ligue os pontos, feche o quadrado e jogue de novo. | 2 |
+| Velha sem Fim | Três em linha, mas cada um só tem três peças na mesa. | 2 |
+| Salve a Galinha | Adivinhe a palavra antes que os balões estourem. | 2 |
+| Memória | Ache os pares com a turma toda dos outros jogos. | 1 a 8 |
+| Conta Rápida | Os dois calculam ao mesmo tempo. Quem acerta mais? | 2 |
+| Cofre do Milhão | Dez perguntas, três ajudas. Você para ou arrisca tudo? | 1 a 8 |
+| Disco Doido | Hóquei de mesa: um dedo de cada lado e muito gol. | 2 |
+| Minhocão | Coma as folhas, cresça e não bata em ninguém. | 1 a 2 |
+| Dedo Ligeiro | Corrida de toques e reflexo. Um dedo, sem trapaça. | 2 |
+| Solta o Som | Reconheça a melodia com o mínimo de notas. | 2 a 8 |
+| Canta Aí | Saiu a palavra? Cante uma música que tenha ela. | 2 a 8 |
+| Penetra na Festa | Todo mundo recebeu a mesma palavra. Quase todo mundo. | 3 a 8 |
+| Exagerado | Suba o palpite sem passar da conta. Alguém vai duvidar. | 2 a 8 |
+| Batata Quente | Fale a palavra e passe adiante antes do estouro. | 2 a 8 |
+| Aponta! | No três, todos apontam para quem é a cara da frase. | 3 a 8 |
+| Verdade ou Mico | A seta gira e escolhe quem responde ou paga o mico. | 2 a 8 |
+| Eu Nunca | Já fez? Perde um coração. E conta a história. | 2 a 8 |
+| Causos do Além | Um caso esquisito, uma verdade escondida. Só vale pergunta de sim ou não. | 2 a 8 |
+| Noite do Lobisomem | De noite alguém some. De dia, a vila decide quem mandar embora. | 5 a 8 |
+| Apelido Trocado | Desenho igual? Grite o apelido do outro primeiro. E os apelidos trocam de dono. | 3 a 8 |
+| Telefone Rabiscado | Desenha, passa, adivinha, passa. A história nunca chega inteira. | 3 a 8 |
+| Adedonha | Uma letra, seis temas e alguém gritando PARE! | 1 a 8 |
+| Ludo da Turma | Dado, corrida e peça voltando para casa. Com robôs se faltar gente. | 1 a 4 |
+| Cuia, Bode, Rede | A voz diz uma coisa e a carta mostra outra. Quando bater, bata! | 2 a 8 |
+| Corrida da Roça | Toque sem parar para correr. E segure o dedo quando mandarem parar. | 2 a 8 |
+| Siga o Batuque | Repita a sequência e acrescente um toque. A roda só cresce. | 1 a 8 |
+
+## Caso da Vez: o servidor
+
+A pasta `servidor/` é um programa Node com WebSocket que guarda as salas na memória, sem banco de dados. Está no Render (serviço `mesa-pa-drois-salas`, plano grátis) e sobe sozinho a cada push que mexe nela. No plano grátis ele dorme sem uso, e a primeira sala do dia demora até um minuto.
+
+- `servidor/casos.js`: histórias, suspeitos, provas e soluções
+- `servidor/sala.js`: regras da sala. Só o que passa por `visao()` chega ao jogador
+- `online.js`: a tela do jogo
+- `casos/`: imagens e áudios das provas
+- `ferramentas/`: programas que desenham as imagens e tratam os áudios. As falas foram feitas no ElevenLabs
+
+Para testar no computador: `cd servidor && npm install && npm start`, abra o site em `localhost` e grave `mpd-servidor` com `"ws://localhost:8787"` no localStorage.
+
+As soluções ficam no repositório, então quem ler `servidor/casos.js` estraga a surpresa.
 
 ## Publicar na Vercel
 
@@ -36,6 +68,9 @@ Importe o repositório com Framework Preset "Other", sem comando de build e com 
 - `dicionario.js`: palavras aceitas na Escadinha
 - `comum.js`: tela, cronômetro e cartão secreto usados pelos jogos novos
 - `escada.js`, `rodadas.js`, `duplas.js`: regras dos jogos novos
+- `turma.js`: quem joga, bichos e pódio
+- `textos.js`, `causos.js`: palavras, perguntas e causos dos jogos de grupo
+- `festa1.js`, `festa2.js`, `festa3.js`: regras dos jogos de grupo
 - `base.js`: sons sintetizados com Web Audio
 - `letras.js`: constante `TEMPO` e regras de Letra Quente
 - `ceu.js`: regras de Céu Aberto

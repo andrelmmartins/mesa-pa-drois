@@ -34,10 +34,11 @@ const MELODIAS = [
   const TRECHO = [5, 9, 99], VALE = [3, 2, 1]; let TOTAL = 8, n, pts, m, nivel, ops, vezDe, errou, fase, relogio, tira, batida;
   const T = telaJogo({
     id: 'melodia', nome: 'Solta o Som', cor: '#9aa5ff', aoSair: () => para(),
-    regras: ['Aumente o volume! O jogo toca o começo de uma melodia conhecida.', 'Descobriu? Bata no seu botão antes do outro e escolha o nome da música.', 'Com 5 notas vale 3 pontos. Com 9 notas, 2. Com a melodia toda, 1.', 'Errou? O outro pode responder sozinho.', 'São 8 músicas. Ganha quem fizer mais pontos.'],
-    prep: `<h2>Que música é essa?</h2><div class="quem-joga"></div><p class="dica">Cantigas, músicas de Natal e clássicos que todo mundo já ouviu. Deixe o volume alto.</p><button class="b" id="s-ir">Começar</button>`,
-    mesa: `<div class="placar"></div><svg id="s-radio" viewBox="0 0 300 190" aria-hidden="true"><path d="M70 40L200 8" stroke="#34111f" stroke-width="6" stroke-linecap="round"/><circle cx="202" cy="8" r="8" fill="#ffc928"/><rect x="24" y="38" width="252" height="138" rx="30" fill="#ff7d6e"/><rect x="24" y="150" width="252" height="26" rx="13" fill="#e0594c"/><circle cx="88" cy="104" r="42" fill="#34111f"/><circle class="cone" cx="88" cy="104" r="28" fill="#ffc928"/><g class="rosto-r"><circle cx="78" cy="99" r="4.5" fill="#34111f"/><circle cx="98" cy="99" r="4.5" fill="#34111f"/><path d="M80 110q8 8 16 0" fill="none" stroke="#34111f" stroke-width="4" stroke-linecap="round"/></g><rect x="146" y="64" width="112" height="62" rx="12" fill="#fff3d6"/><g id="s-barras">${[0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${154 + i * 14.4}" y="74" width="10" height="44" rx="4" fill="#2b7fd0" style="--i:${i}"/>`).join('')}</g></svg><p class="fala" aria-live="polite"></p><div id="s-ops"></div><div class="bots"></div><div id="s-bate"><button data-j="0"></button><button data-j="1"></button></div>`
+    regras: ['Aumente o volume! O jogo toca o começo de uma melodia conhecida.', 'Descobriu? Bata no seu botão antes dos outros e escolha o nome da música.', 'Com 5 notas vale 3 pontos. Com 9 notas, 2. Com a melodia toda, 1.', 'Errou? Quem ainda não respondeu pode tentar.', 'São 8 músicas. Ganha quem fizer mais pontos.'],
+    prep: `<h2>Que música é essa?</h2><div class="turma"></div><p class="dica">Cantigas, músicas de Natal e clássicos que todo mundo já ouviu. Deixe o volume alto.</p><button class="b" id="s-ir">Começar</button>`,
+    mesa: `<div class="placar"></div><svg id="s-radio" viewBox="0 0 300 190" aria-hidden="true"><path d="M70 40L200 8" stroke="#34111f" stroke-width="6" stroke-linecap="round"/><circle cx="202" cy="8" r="8" fill="#ffc928"/><rect x="24" y="38" width="252" height="138" rx="30" fill="#ff7d6e"/><rect x="24" y="150" width="252" height="26" rx="13" fill="#e0594c"/><circle cx="88" cy="104" r="42" fill="#34111f"/><circle class="cone" cx="88" cy="104" r="28" fill="#ffc928"/><g class="rosto-r"><circle cx="78" cy="99" r="4.5" fill="#34111f"/><circle cx="98" cy="99" r="4.5" fill="#34111f"/><path d="M80 110q8 8 16 0" fill="none" stroke="#34111f" stroke-width="4" stroke-linecap="round"/></g><rect x="146" y="64" width="112" height="62" rx="12" fill="#fff3d6"/><g id="s-barras">${[0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${154 + i * 14.4}" y="74" width="10" height="44" rx="4" fill="#2b7fd0" style="--i:${i}"/>`).join('')}</g></svg><p class="fala" aria-live="polite"></p><div id="s-ops"></div><div class="bots"></div><div id="s-bate"></div>`
   });
+  const G = turma(T.prep, 2, 8);
   function para() { clearTimeout(relogio); T.mesa.classList.remove('tocando') }
   function toca(qtd, fim) {
     para(); const l = m.notas; let i = 0, soou = 0; T.mesa.classList.add('tocando');
@@ -47,31 +48,31 @@ const MELODIAS = [
     })();
   }
   $('s-ir').onclick = () => { if (mudo) return aviso('Ligue o som', '<p>Este jogo precisa de som. Ligue e aumente o volume do celular.</p>', [['Ligar e começar', () => { mudo = false; gravar('mudo', mudo); pintaSom(); comeca() }]]); comeca() };
-  function comeca() { n = 0; pts = [0, 0]; tira = baralho(MELODIAS); audio(); T.abre(); proxima() }
-  const placar = () => T.placar([[`Música ${n} de ${TOTAL}`], ...[0, 1].map(i => [`${quem(i)}: ${pts[i]}`, i === vezDe])]);
+  function comeca() { n = 0; pts = Array(G.n).fill(0); tira = baralho(MELODIAS); audio(); T.abre(); $('s-bate').style.setProperty('--q', G.n > 4 ? 4 : G.n === 3 ? 3 : 2); $('s-bate').className = G.n > 2 ? 'muitos' : '';
+    $('s-bate').replaceChildren(...pts.map((_, i) => { const b = document.createElement('button'); if (G.n > 2) b.style.background = CORES8[i]; toque(b, () => bate(i)); return b })); proxima() }
+  const placar = () => T.placar([[`Música ${n} de ${TOTAL}`], ...pts.map((p, i) => [`${quem(i)}: ${p}`, i === vezDe])]);
   function proxima() { n++; m = tira(); nivel = 0; errou = []; vezDe = null; ops = embaralha([m, ...embaralha(MELODIAS.filter(x => x !== m)).slice(0, 3)]); ouvir() }
   function ouvir() { fase = 'ouve'; pinta(); T.fala(`Valendo ${pontosTxt(VALE[nivel])}. Bata quando souber!`); toca(TRECHO[nivel]) }
   function pinta(certa) {
     placar(); $('s-bate').hidden = fase !== 'ouve'; $('s-ops').hidden = fase === 'ouve';
     [...$('s-bate').children].forEach((b, i) => { b.textContent = quem(i); b.disabled = errou.includes(i) });
-    $('s-ops').replaceChildren(...ops.map(o => { const b = document.createElement('button'); b.textContent = o.nome; b.disabled = fase !== 'escolhe'; b.className = fase === 'fim' && o === m ? 'boa' : errou[0] !== undefined && errou.nome?.includes(o) ? 'fora' : ''; b.onclick = () => escolhe(o); return b }));
+    $('s-ops').replaceChildren(...ops.map(o => { const b = document.createElement('button'); b.textContent = o.nome; b.disabled = fase !== 'escolhe' || !!errou.nome?.includes(o); b.className = fase === 'fim' && o === m ? 'boa' : errou[0] !== undefined && errou.nome?.includes(o) ? 'fora' : ''; b.onclick = () => escolhe(o); return b }));
     fase === 'ouve' ? T.botoes(['Ouvir de novo', () => toca(TRECHO[nivel]), 'claro'], ...(nivel < 2 ? [['Mais notas', () => { nivel++; ouvir() }, 'claro']] : [['Ninguém sabe', () => revela('Ninguém pontuou.'), 'claro']])) : T.botoes();
   }
-  function bate(i) { if (fase !== 'ouve' || errou.includes(i)) return; para(); vezDe = i; fase = 'escolhe'; batida = performance.now(); nota(i ? 988 : 740, 0, .3, 'square', .22); vibra(50); pinta(); T.fala(`${quem(i)}, que música é?`) }
-  [...$('s-bate').children].forEach((b, i) => toque(b, () => bate(i)));
+  function bate(i) { if (fase !== 'ouve' || errou.includes(i)) return; para(); vezDe = i; fase = 'escolhe'; batida = performance.now(); nota(740 + i * 60, 0, .3, 'square', .22); vibra(50); pinta(); T.fala(`${quem(i)}, que música é?`) }
   function escolhe(o) {
     // o toque que bateu no botão não pode escolher a resposta que surge embaixo do dedo
     if (fase !== 'escolhe' || performance.now() - batida < 450) return;
     if (o === m) { pts[vezDe] += VALE[nivel]; som.pontos(4); estouro($('s-ops'), ['#ffc928', '#fff']); vibra([40, 40, 80]); return revela(`Isso! Mais ${pontosTxt(VALE[nivel])} para ${quem(vezDe)}.`) }
     som.erro(); vibra(120); errou.push(vezDe); (errou.nome ??= []).push(o);
-    if (errou.length === 2) return revela('Ninguém acertou.');
+    if (errou.length === G.n) return revela('Ninguém acertou.');
+    if (G.n > 2) { const q = vezDe; vezDe = null; fase = 'ouve'; pinta(); return T.fala(`${quem(q)} errou. Quem mais sabe?`) }
     vezDe = 1 - vezDe; pinta(); [...$('s-ops').children].forEach((b, i) => b.disabled = ops[i] === o); T.fala(`Não é essa. ${quem(vezDe)}, sabe qual é?`);
   }
   function revela(t) {
     para(); fase = 'fim'; pinta(); T.fala(t); const esta = m; setTimeout(() => m === esta && fase === 'fim' && !T.mesa.hidden && toca(99), 900);
     T.botoes([n < TOTAL ? 'Próxima música' : 'Ver resultado', () => {
-      para(); if (n < TOTAL) return proxima(); const g = pts[0] === pts[1] ? -1 : +(pts[1] > pts[0]); festa();
-      aviso(g < 0 ? 'Empate!' : `${quem(g)} venceu!`, `<p>${esc(quem(0))}: ${pontosTxt(pts[0])}<br>${esc(quem(1))}: ${pontosTxt(pts[1])}</p>`, [['Jogar de novo', comeca], ['Mudar o jogo', () => T.fecha()]]);
+      para(); if (n < TOTAL) return proxima(); podio(T, pts, pontosTxt, comeca);
     }]);
   }
 }
@@ -79,7 +80,7 @@ const MELODIAS = [
 jogoDeTempo({
   id: 'canta', nome: 'Canta Aí', cor: '#ff9d80', seg: 60, turnos: 4,
   baralhoDe: lista(`amor, coração, saudade, lua, sol, mar, chuva, noite, beijo, estrela, céu, flor, vida, sonho, dança, festa, carnaval, menina, olhos, boca, mão, casa, janela, rua, cidade, sertão, praia, vento, fogo, água, rio, tempo, hoje, amanhã, domingo, segunda, verão, inverno, primavera, telefone, carta, dinheiro, trem, avião, carro, estrada, viagem, chão, cama, café, cerveja, cachaça, rosa, azul, verde, amarelo, vermelho, branco, menino, mãe, pai, amigo, solidão, paixão, ciúme, mentira, verdade, segredo, sorriso, lágrima, abraço, adeus, volta, espera, caminho, luz, sombra, anjo, Deus, rei, princesa, passarinho, cavalo, gato, sapato, vestido, batom, espelho, relógio, violão, sanfona, samba, forró, Brasil, Bahia, São João, fogueira, balão, Natal, madrugada`),
-  titulo: 'Tem música com essa palavra?', texto: 'Um lê a palavra e o outro canta um pedaço de qualquer música que tenha ela.',
+  titulo: 'Tem música com essa palavra?', texto: 'Uma pessoa lê a palavra. Quem lembrar canta um pedaço de uma música que tenha ela.',
   papel: (a, b) => `${a}, leia cada palavra em voz alta. ${b} canta um trecho de uma música com ela.`,
-  regras: ['Quem segura o celular lê a palavra em voz alta.', 'O outro canta um trecho de qualquer música em que ela apareça. Vale desafinar.', 'Quem está com o celular é o juiz: toque em Acertou ou Pular.', 'Não vale inventar música nem repetir a mesma.', 'São 4 vezes, trocando quem canta. Os pontos são da dupla.']
+  regras: ['Quem segura o celular lê a palavra em voz alta.', 'Os outros cantam um trecho de qualquer música em que ela apareça. Vale desafinar.', 'Quem está com o celular é o juiz: toque em Acertou ou Pular.', 'Não vale inventar música nem repetir a mesma.', 'Em dupla, os pontos são dos dois. Em grupo, quem cantou certo ganha 1.']
 });
