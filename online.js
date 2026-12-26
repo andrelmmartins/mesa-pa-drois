@@ -2,6 +2,19 @@
 (() => {
   'use strict';
   const SERVIDOR = ler('servidor', '') || 'wss://mesa-pa-drois-salas.onrender.com', SITE = 'https://mesa-pa-drois.vercel.app';
+  const CONTAS = ler('contas', '') || 'https://br-hidden-bread-blhdhkq1-contas.compute.c-17.us-east-1.aws.neon.tech';
+  // conta: guarda os casos já resolvidos para não repetir a surpresa
+  const conta = {
+    chave: ler('conta-chave', ''), nome: ler('conta-nome', ''), feitos: ler('conta-feitos', {}),
+    entrou() { return !!this.chave },
+    grava(j) { this.chave = j.chave || this.chave; this.nome = j.nome; this.feitos = Object.fromEntries((j.casos || []).map(c => [c.caso, c.estado])); gravar('conta-chave', this.chave); gravar('conta-nome', this.nome); gravar('conta-feitos', this.feitos) },
+    limpa() { this.chave = ''; this.nome = ''; this.feitos = {}; gravar('conta-chave', ''); gravar('conta-nome', ''); gravar('conta-feitos', {}) },
+    async fala(rota, corpo) {
+      const r = await fetch(`${CONTAS}/${rota}`, { method: 'POST', headers: this.chave ? { authorization: 'Bearer ' + this.chave } : {}, body: JSON.stringify(corpo || {}) });
+      const j = await r.json().catch(() => ({})); if (!r.ok) { if (r.status === 401 && this.chave) this.limpa(); throw new Error(j.erro || 'Não consegui falar com o servidor.') } return j;
+    },
+    marca(caso, estado, extra) { if (!this.chave) { this.feitos[caso] = estado; gravar('conta-feitos', this.feitos); return } this.feitos[caso] = estado; gravar('conta-feitos', this.feitos); this.fala('caso', { caso, estado, ...extra }).catch(() => {}) }
+  };
   const NIVEL = { 'Fácil': 1, 'Médio': 2, 'Difícil': 3 };
   const ICO = {
     policia: '<path d="M24 3l17 6v13c0 12-8 19-17 23C15 41 7 34 7 22V9z"/><path d="M24 13l3.3 7 7.7.8-5.8 5.1 1.7 7.6-6.9-4-6.9 4 1.7-7.6-5.8-5.1 7.7-.8z" class="v"/>',
@@ -18,7 +31,8 @@
     id: 'caso', nome: 'Caso da Vez', cor: '#d9a066',
     regras: ['Cada pessoa entra com o <b>próprio celular</b> na mesma sala, pelo código.', 'Cada uma recebe um <b>cargo</b> e só vê as provas dele: o celular da vítima, os laudos, as câmeras, os jornais...', '<b>Contem o que acharam.</b> Em cada ato, cada pessoa pode pôr duas provas na mesa para todo mundo ver.', 'São dois atos. O segundo traz provas novas.', 'No fim, todos acusam: <b>quem foi, como e por quê</b>. Vale a resposta mais votada.', 'No modo Infiltrado, uma pessoa sabe a verdade e tenta enganar o grupo.'],
     prep: `<div id="k-lupa" aria-hidden="true"><svg viewBox="0 0 220 120"><g class="k-olha"><circle cx="92" cy="54" r="44" fill="#34111f"/><circle cx="92" cy="54" r="34" fill="#fff3d6"/><g class="k-olhos" fill="#34111f"><circle cx="80" cy="50" r="6"/><circle cx="104" cy="50" r="6"/></g><path d="M80 66q12 9 24 0" fill="none" stroke="#34111f" stroke-width="4.5" stroke-linecap="round"/><path d="M121 86l38 32" stroke="#34111f" stroke-width="17" stroke-linecap="round"/></g></svg></div>
-      <h2>Um crime. Cada um com uma parte.</h2><p>De 2 a 8 pessoas, cada uma no seu celular. Histórias com morte, para maiores de 18.</p>
+      <h2>Um crime. Cada um com uma parte.</h2><p>De 1 a 8 pessoas, cada uma no seu celular. Casos de 20 minutos a 2 horas e meia. Histórias com morte, para maiores de 18.</p>
+      <div id="k-conta"></div>
       <label for="k-nome">Seu nome</label><input id="k-nome" maxlength="14" autocomplete="off">
       <button class="b" id="k-criar">Criar uma sala</button>
       <form id="k-entra"><label for="k-cod">Já tem um código?</label><div><input id="k-cod" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD"><button class="b claro">Entrar</button></div>
@@ -47,6 +61,9 @@
     w.onmessage = e => { let m; try { m = JSON.parse(e.data) } catch { return } clearTimeout(lento);
       if (m.t === 'erro') { ocupa(false); if (E) recado(m.msg); else { diz(m.msg); som.erro() } }
       else if (m.t === 'semsala') { guarda(null); if (E) { sai('Essa sala foi encerrada.') } }
+      else if (m.t === 'item') { if (abriu === m.id) pintaUnidade(m.item) }
+      else if (m.t === 'trava') { const el = document.querySelector(`[data-trava]`); if (!m.ok) { reinicia(el?.closest('.k-lacre, .k-cel-tela'), 'nega'); som.erro(); vibra(60) } else { som.acerto(); vibra([40, 30, 80]) } }
+      else if (m.t === 'abriu') { recado(`${esc(m.por)} abriu: ${esc(m.nome)}`); som.acende?.() }
       else if (m.t === 'estado') { ocupa(false); diz(); chega(m) } };
     w.onclose = e => { if (w !== ws) return; ws = null; clearTimeout(lento); if (e.code === 4001) return sai('Você abriu a sala em outra aba.');
       if (!quer) return; if (tenta++ > 14) { ocupa(false); return sai('Não consegui falar com o servidor. Tente de novo daqui a pouco.') }
@@ -56,18 +73,50 @@
   function sai(txt) { if (ws?.readyState === 1) ws.send('{"t":"sair"}'); quer = null; clearTimeout(volta); clearTimeout(lento); const w = ws; ws = null; setTimeout(() => w?.close(), 200); E = null; chave = ''; abriu = mostrouFim = ''; guarda(null); vistas.clear(); voto = {}; fechaVisor(); $('caso').classList.remove('caiu', 'telao'); T.fecha(); ocupa(false); diz(txt || '') }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && quer && !ws) { tenta = 0; liga(quer) } });
   const meuNome = () => { const n = $('k-nome').value.trim(); if (!n) { diz('Escreva o seu nome primeiro.'); $('k-nome').focus(); return '' } gravar('caso-nome', n); return n };
-  $('k-criar').onclick = () => { const nome = meuNome(); if (nome) { som.tecla(); liga({ t: 'criar', uid, nome }) } };
-  $('k-entra').onsubmit = e => { e.preventDefault(); const telao = $('k-telao').checked, sala = $('k-cod').value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(sala)) { diz('O código tem 4 letras.'); return $('k-cod').focus() } const nome = telao ? 'Telão' : meuNome(); if (nome) { som.tecla(); liga({ t: 'entrar', sala, uid, nome, telao }) } };
+  const podeConta = /mesa-pa-drois[\w-]*\.vercel\.app$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  function pintaConta() {
+    const n = Object.values(conta.feitos).filter(x => x !== 'andamento').length;
+    if (!podeConta) return bota($('k-conta'), `<p class="k-dica">Esta é uma cópia do jogo. Os casos que vocês resolverem ficam guardados só neste aparelho. Para guardar na conta, joguem em <b>mesa-pa-drois.vercel.app</b>.</p>`);
+    $('k-conta').innerHTML = conta.entrou()
+      ? `<div class="k-eu"><span><b>${esc(conta.nome)}</b><small>${n ? plural(n, 'caso encerrado', 'casos encerrados') : 'nenhum caso encerrado ainda'}</small></span><button class="b claro" data-conta="sair">Sair da conta</button></div>`
+      : `<button class="b claro" data-conta="entrar">Entrar na minha conta</button><p class="k-dica">Com conta, os casos que você já resolveu ficam marcados em qualquer aparelho. Sem conta, só neste.</p>`;
+    if (conta.nome && !$('k-nome').value) $('k-nome').value = conta.nome.slice(0, 14);
+  }
+  T.prep.addEventListener('click', e => {
+    const q = e.target.closest('[data-conta]')?.dataset.conta; if (!q) return; som.tecla();
+    if (q === 'sair') return aviso('Sair da conta?', '<p>Os casos resolvidos continuam guardados. É só entrar de novo.</p>', [['Sair', () => { conta.fala('sair').catch(() => {}); conta.limpa(); pintaConta() }], ['Ficar']]);
+    formaConta(false);
+  });
+  function formaConta(criando) {
+    aviso(criando ? 'Criar conta' : 'Entrar na conta', `<label for="c-u">Seu nome</label><input id="c-u" maxlength="14" autocomplete="username" value="${esc($('k-nome').value || conta.nome)}"><label for="c-s">Senha</label><input id="c-s" type="password" autocomplete="${criando ? 'new-password' : 'current-password'}"><p class="k-dica" id="c-erro">${criando ? 'Seis caracteres ou mais. Não use uma senha importante sua.' : 'É só um nome e uma senha. Nada de e-mail.'}</p>`,
+      [[criando ? 'Criar conta' : 'Entrar', () => {}], [criando ? 'Já tenho conta' : 'Criar uma conta', () => formaConta(!criando)], ['Agora não']]);
+    const b = $('av-b').firstChild, u = $('c-u'), p = $('c-s'), err = t => { $('aviso').hidden = false; $('c-erro').textContent = t; $('c-erro').classList.add('ruim'); som.erro(); b.disabled = false };
+    setTimeout(() => (u.value ? p : u).focus(), 60);
+    b.onclick = async () => {
+      b.disabled = true; try { conta.grava(await conta.fala(criando ? 'criar' : 'entrar', { usuario: u.value, senha: p.value })); $('aviso').hidden = true; pintaConta(); recado(`Olá, ${conta.nome}!`); som.acerto() }
+      catch (e) { err(e.message) }
+    };
+    p.onkeydown = e => { if (e.key === 'Enter') b.click() };
+  }
+  $('k-criar').onclick = () => { const nome = meuNome(); if (nome) { som.tecla(); liga({ t: 'criar', uid, nome, chave: conta.chave, feitos: conta.feitos }) } };
+  $('k-entra').onsubmit = e => { e.preventDefault(); const telao = $('k-telao').checked, sala = $('k-cod').value.trim().toUpperCase(); if (!/^[A-Z]{4}$/.test(sala)) { diz('O código tem 4 letras.'); return $('k-cod').focus() } const nome = telao ? 'Telão' : meuNome(); if (nome) { som.tecla(); liga({ t: 'entrar', sala, uid, nome, telao, chave: conta.chave, feitos: conta.feitos }) } };
   $('k-cod').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '') };
 
   function chega(m) {
     const antes = E; E = m; $('caso').classList.remove('caiu'); $('caso').classList.toggle('telao', m.eu.telao);
-    quer = { t: 'entrar', sala: m.sala, uid, nome: m.eu.nome, telao: m.eu.telao }; guarda(quer);
+    quer = { t: 'entrar', sala: m.sala, uid, nome: m.eu.nome, telao: m.eu.telao, chave: conta.chave, feitos: conta.feitos }; guarda(quer);
     if ($('caso').hidden) location.hash = 'caso'; if (T.mesa.hidden) T.abre();
     if (m.fase === 'sala' && antes?.fase !== 'sala') { vistas.clear(); voto = {}; abriu = mostrouFim = ''; aba = 'provas'; fechaVisor() }
     if (antes?.fase === 'sala' && m.fase === 'sala' && m.gente.length > antes.gente.length) { som.pontos(1); vibra(15) }
     if (m.fase === 'fim' && antes?.fase !== 'fim') aba = 'fim'; if (m.fase !== 'fim' && aba === 'fim') aba = 'provas';
     if (m.fase !== 'sala' && m.eu.telao && aba === 'provas') aba = 'mesa';
+    if (m.fase === 'dossie') {
+      if (antes?.fase !== 'dossie') { aba = 'dossie'; vistas.clear(); if (!m.d.fim) conta.marca(m.d.caso, 'andamento'); if (!ler('aberto', '').startsWith?.(m.sala + m.d.caso)) { gravar('aberto', m.sala + m.d.caso); E = m; setTimeout(abertura, 60) } }
+      if (!ABAS_D.includes(aba)) aba = 'dossie';
+      const c = m.d.chat, a = antes?.d?.chat;
+      if (a && c.length > a.length) { const u = c.at(-1); if (u.de === 0) { u.novos ? (som.acerto(), vibra([30, 40, 60])) : som.carta() } else if (u.de !== m.eu.id) som.passa() }
+      if (m.d.fim && !antes?.d?.fim) { fechaVisor(); aba = 'fim'; m.d.fim.como === 'resolvido' ? (som.vitoria(), festa()) : som.apaga(); conta.marca(m.d.caso, m.d.fim.como, { estrelas: m.d.fim.estrelas, minutos: m.d.fim.minutos, turma: m.gente.filter(g => !g.telao).map(g => g.nome).join(', '), sala: m.sala }) }
+    }
     if (antes?.fase === 'jogo' && m.fase === 'jogo') {
       if (m.ato > antes.ato) { fechaVisor(); som.vitoria(); vibra([60, 40, 120]); aba = m.ato > m.caso.atos && !m.eu.telao ? 'acusar' : m.eu.telao ? 'mesa' : 'provas'; faixaAto() }
       if (m.mesa.length > antes.mesa.length) { const n = m.mesa.at(-1); som.carta(); if (n.de !== m.eu.id && visor.hidden) recado(`${nomeDe(n.de)} pôs uma prova na mesa: ${n.tit}`) }
@@ -88,6 +137,7 @@
     if (!E) return; const { eu, fase } = E, corpo = $('k-corpo'), k = fase + aba; if (k !== chave) { corpo._h = null; corpo.scrollTop = 0; chave = k; reinicia(corpo, 'entra') }
     const forma = $('k-nota'); forma.hidden = !(fase === 'jogo' && aba === 'mesa' && !eu.telao);
     if (fase === 'sala') { bota($('k-topo'), ''); bota($('k-abas'), ''); bota(corpo, sala()) }
+    else if (fase === 'dossie') return pintaDossie();
     else {
       const fora = E.gente.some(x => !x.on && x.areas.length);
       bota($('k-topo'), `<div class="k-tit"><strong>${esc(E.caso.titulo)}</strong><span>${fase === 'fim' ? 'Caso encerrado' : E.ato > E.caso.atos ? 'Acusação' : `Ato ${E.ato} de ${E.caso.atos}`}</span></div><div class="k-gente">${E.gente.filter(x => !x.telao).map(x => `<button data-g="${x.id}" class="${x.on ? '' : 'off'}${x.votou ? ' votou' : ''}" aria-label="${esc(x.nome)}, ${esc(x.areas.map(a => E.areas[a]).join(' e '))}${x.on ? '' : ', fora do ar'}">${rosto(x.id, x.on ? 'feliz' : 'dorme')}<span>${esc(x.nome)}</span></button>`).join('')}</div>`);
@@ -103,10 +153,13 @@
   }
   function sala() {
     const { eu } = E, jogam = E.gente.filter(x => !x.telao), tel = E.gente.filter(x => x.telao).length;
+    const trav = E.trancados || {};
     return `<div class="k-cod"><p>Código da sala</p><strong aria-label="${E.sala.split('').join(' ')}">${E.sala.split('').map(l => `<span>${l}</span>`).join('')}</strong><button class="b claro" data-do="convidar">Convidar a turma</button></div>
     <h3>Na sala</h3><ul class="k-lista">${jogam.map(x => `<li class="${x.on ? '' : 'off'}">${rosto(x.id, x.on ? 'feliz' : 'dorme')}<b>${esc(x.nome)}</b>${x.mestre ? '<small>comanda</small>' : ''}</li>`).join('')}${tel ? `<li class="tel"><b>Telão ligado</b></li>` : ''}</ul>${jogam.length < 2 ? '<p class="k-dica">Dá para investigar sozinho, mas o bom é com 3 pessoas ou mais.</p>' : ''}
-    <h3>O caso</h3><div class="k-casos">${E.casos.map((c, i) => `<button data-c="${i}" class="${i === E.caso ? 'on' : ''}" aria-pressed="${i === E.caso}" ${eu.mestre ? '' : 'disabled'}><b>${esc(c.titulo)}</b><small>${esc(c.nivel)} <span aria-hidden="true">${'<i></i>'.repeat(NIVEL[c.nivel])}</span></small><p>${esc(c.resumo)}</p></button>`).join('')}</div>
-    <h3>O jeito de jogar</h3><div class="k-modos"><button data-m="juntos" class="${E.modo === 'juntos' ? 'on' : ''}" aria-pressed="${E.modo === 'juntos'}" ${eu.mestre ? '' : 'disabled'}><b>Todos juntos</b><p>A turma inteira contra o mistério.</p></button><button data-m="infiltrado" class="${E.modo === 'infiltrado' ? 'on' : ''}" aria-pressed="${E.modo === 'infiltrado'}" ${eu.mestre ? '' : 'disabled'}><b>Infiltrado</b><p>Alguém da sala protege o culpado. De 4 pessoas para cima.</p></button></div><button class="k-sair" data-do="sair">Sair da sala</button>`;
+    <h3>O caso</h3><div class="k-casos">${E.casos.map(c => { const q = trav[c.id]; return `<button data-c="${c.id}" class="${c.id === E.caso ? 'on' : ''}${q ? ' trancado' : ''}" aria-pressed="${c.id === E.caso}" ${eu.mestre && !q ? '' : 'disabled'}><b>${esc(c.titulo)}${q ? ' 🔒' : ''}</b><small>${esc(c.nivel)} <span aria-hidden="true">${'<i></i>'.repeat(c.estrelas)}</span>${c.tempo ? ` · ${esc(c.tempo)}` : ''}</small><p>${q ? `${esc(q.join(' e '))} já ${q.length > 1 ? 'sabem' : 'sabe'} como esse caso termina.` : esc(c.resumo)}</p></button>` }).join('')}</div>
+    <h3>O jeito de jogar</h3>${E.longo
+      ? `<div class="k-modos"><button data-x="aberto" class="${E.acesso === 'aberto' ? 'on' : ''}" aria-pressed="${E.acesso === 'aberto'}" ${eu.mestre ? '' : 'disabled'}><b>Tudo à mostra</b><p>Todo mundo lê todas as provas.</p></button><button data-x="dividido" class="${E.acesso === 'dividido' ? 'on' : ''}" aria-pressed="${E.acesso === 'dividido'}" ${eu.mestre ? '' : 'disabled'}><b>Cada um com a sua</b><p>As provas são repartidas. Para mostrar, tem que contar.</p></button></div>`
+      : `<div class="k-modos"><button data-m="juntos" class="${E.modo === 'juntos' ? 'on' : ''}" aria-pressed="${E.modo === 'juntos'}" ${eu.mestre ? '' : 'disabled'}><b>Todos juntos</b><p>A turma inteira contra o mistério.</p></button><button data-m="infiltrado" class="${E.modo === 'infiltrado' ? 'on' : ''}" aria-pressed="${E.modo === 'infiltrado'}" ${eu.mestre ? '' : 'disabled'}><b>Infiltrado</b><p>Alguém da sala protege o culpado. De 4 pessoas para cima.</p></button></div>`}<button class="k-sair" data-do="sair">Sair da sala</button>`;
   }
   function provas() {
     const f = E.eu, n = E.mesa.map(m => m.id);
@@ -117,8 +170,8 @@
       + `<h3>Mural da turma</h3>` + (E.notas.length ? `<ul class="k-notas">${E.notas.map((n, i) => `<li style="--c:${CORES8[(n.de - 1) % 8]};--r:${[-1.2, .8, -.5, 1.3][i % 4]}deg"><p>${esc(n.txt)}</p><small>${esc(nomeDe(n.de))}</small></li>`).join('')}</ul>` : '<p class="k-dica">Fixe aqui horários, álibis e suspeitas.</p>');
   }
   // retrato: silhueta própria de cada suspeito
-  const retrato = i => { const c = CORES8[(i * 3 + 1) % 8], cab = ['<path d="M20 40Q14 8 40 8t20 32q6 20 0 30h-8V36q-12 6-24-4v38h-8q-6-10 0-30z"/>', '<path d="M22 32Q18 10 40 10t18 22q-4-8-10-10-14 6-20 2-4 2-6 8z"/>', '<circle cx="40" cy="7" r="8"/><path d="M21 34Q18 11 40 11t19 23q-8-14-19-14T21 34z"/>', '<path d="M22 34q-4-10 2-14l4 10zM58 34q4-10-2-14l-4 10z"/>', '<path d="M18 50Q8 10 40 8t22 42q4 8-2 12-4-24-8-32-12 2-22-2-6 10-8 34-6-4-4-12z"/>', '<path d="M14 24h52l-9-5Q56 6 40 6T23 19z"/>'][E.caso.suspeitos[i]?.[3] ?? i % 6]; return `<svg viewBox="0 0 80 84" class="k-ret" aria-hidden="true"><rect width="80" height="84" fill="${c}"/><path d="M8 84q2-24 32-24t32 24z" fill="#34111f"/><circle cx="40" cy="36" r="19" fill="#fff3d6"/><g fill="#34111f">${cab}<circle cx="33" cy="37" r="2.6"/><circle cx="47" cy="37" r="2.6"/><path d="M35 46h10v2.400H35z"/></g></svg>` };
-  const riscos = () => ler('riscos-' + E.sala + E.caso.id, []);
+  const retrato = i => { const c = CORES8[(i * 3 + 1) % 8], cab = ['<path d="M20 40Q14 8 40 8t20 32q6 20 0 30h-8V36q-12 6-24-4v38h-8q-6-10 0-30z"/>', '<path d="M22 32Q18 10 40 10t18 22q-4-8-10-10-14 6-20 2-4 2-6 8z"/>', '<circle cx="40" cy="7" r="8"/><path d="M21 34Q18 11 40 11t19 23q-8-14-19-14T21 34z"/>', '<path d="M22 34q-4-10 2-14l4 10zM58 34q4-10-2-14l-4 10z"/>', '<path d="M18 50Q8 10 40 8t22 42q4 8-2 12-4-24-8-32-12 2-22-2-6 10-8 34-6-4-4-12z"/>', '<path d="M14 24h52l-9-5Q56 6 40 6T23 19z"/>'][(E.caso?.suspeitos || E.d?.pessoas || [])[i]?.[3] ?? i % 6]; return `<svg viewBox="0 0 80 84" class="k-ret" aria-hidden="true"><rect width="80" height="84" fill="${c}"/><path d="M8 84q2-24 32-24t32 24z" fill="#34111f"/><circle cx="40" cy="36" r="19" fill="#fff3d6"/><g fill="#34111f">${cab}<circle cx="33" cy="37" r="2.6"/><circle cx="47" cy="37" r="2.6"/><path d="M35 46h10v2.400H35z"/></g></svg>` };
+  const riscos = () => ler('riscos-' + E.sala + (E.caso?.id || E.d?.caso || ''), []);
   function suspeitos() { const r = riscos(); return `<ul class="k-sus">${E.caso.suspeitos.map(([n, i, t], k) => `<li class="${r.includes(k) ? 'fora' : ''}"><button data-s="${k}" aria-pressed="${r.includes(k)}">${retrato(k)}<span><b>${esc(n)}, ${i}</b><em>${esc(t)}</em></span></button></li>`).join('')}</ul><p class="k-dica">Toque para riscar quem você já descartou. Só você vê os riscos.</p>` }
   function acusar() {
     if (E.ato <= E.caso.atos) return `<div class="k-vazio"><svg viewBox="0 0 120 90" aria-hidden="true"><path d="M20 78h80v10H20z"/><path d="M34 62h52v12H34z"/><g class="k-martelo"><path d="M30 12h44v26H30z"/><path d="M72 21h42v8H72z"/></g></svg><p>A acusação abre depois do ato ${E.caso.atos}. Até lá, juntem as provas.</p></div>`;
@@ -132,6 +185,75 @@
     ${inf ? `<p class="k-inf">${rosto(inf)}<span><b>${esc(nomeDe(inf))}</b> ${certo.quem ? 'protegia o culpado, mas não adiantou.' : 'protegia o culpado e venceu.'}</span></p>` : ''}<p class="k-hist">${esc(E.final)}</p><h3>O voto de cada um</h3><ul class="k-lista">${Object.entries(E.votos).map(([id, v]) => `<li>${rosto(+id, v.quem === s.quem ? 'feliz' : 'susto')}<b>${esc(nomeDe(+id))}</b><small>${esc(c.suspeitos[v.quem][0])}</small></li>`).join('')}</ul></div>`;
   }
 
+
+  // ================= casos longos
+  const ABAS_D = ['dossie', 'celular', 'central', 'quadro', 'fim'];
+  const ICO2 = {
+    doc: '<path d="M10 4h20l12 12v28H10z"/><path d="M30 4v12h12" class="v"/><path d="M17 26h20v3H17zM17 33h14v3H17z" class="v"/>',
+    foto: '<rect x="4" y="10" width="40" height="30" rx="4"/><circle cx="24" cy="25" r="9" class="v"/><rect x="18" y="5" width="12" height="7" rx="2"/>',
+    audio: '<path d="M26 6L14 16H6v16h8l12 10z"/><path d="M32 16q6 8 0 16M38 10q11 14 0 28" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>',
+    chat: '<path d="M4 6h40v28H22L10 44V34H4z"/><path d="M11 14h26v4H11zM11 23h17v4H11z" class="v"/>',
+    fechado: '<rect x="9" y="21" width="30" height="23" rx="4"/><path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="24" cy="31" r="3.5" class="v"/>'
+  };
+  const ico2 = t => `<svg viewBox="0 0 48 48" class="k-ico" aria-hidden="true">${ICO2[t] || ICO2.doc}</svg>`;
+  const D = () => E.d, meuD = u => !u.dono || u.posso;
+  // marcador de quem cuida da prova
+  const selo = u => !E.d || E.d.modo !== 'dividido' || !u.dono ? '' : u.posso && !u.aberto && u.dono === E.eu.id ? '<i class="k-meu">sua</i>' : u.aberto ? '<i class="k-meu aberta">na mesa</i>' : `<i class="k-dono" style="--c:${CORES8[(u.dono - 1) % 8]}">${esc(nomeDe(u.dono))}</i>`;
+  function pintaDossie() {
+    const d = D(), corpo = $('k-corpo'), k = 'd' + aba; if (k !== chave) { corpo._h = null; corpo.scrollTop = 0; chave = k; reinicia(corpo, 'entra') }
+    bota($('k-topo'), `<div class="k-tit"><strong>${esc(d.titulo)}</strong><span>${d.fim ? 'encerrado' : d.minutos < 2 ? 'começando' : plural(d.minutos, 'minuto', 'minutos')}</span></div><div class="k-gente">${E.gente.filter(x => !x.telao).map(x => `<button data-g="${x.id}" class="${x.on ? '' : 'off'}">${rosto(x.id, x.on ? 'feliz' : 'dorme')}<span>${esc(x.nome)}</span></button>`).join('')}</div>`);
+    const feitas = d.perguntas.filter(p => p.ok).length, itens = d.fim ? [['fim', 'A verdade'], ['dossie', 'Dossiê'], ['central', 'Central']]
+      : [['dossie', 'Dossiê'], ...(d.aparelhos.length ? [['celular', d.aparelhos.length > 1 ? 'Aparelhos' : 'Celular']] : []), ['central', 'Central', d.pensando ? 0 : 0], ['quadro', 'Quadro', feitas]];
+    bota($('k-abas'), itens.map(([a, t, n]) => `<button data-a="${a}" class="${a === aba ? 'on' : ''}" ${a === aba ? 'aria-current="true"' : ''}>${t}${n ? `<i>${n}</i>` : ''}</button>`).join(''));
+    bota(corpo, { dossie: envelopes, celular: aparelhos, central: () => '', quadro, fim: fimDossie }[aba]());
+    $('k-nota').hidden = true; bota($('k-manda'), d.fim ? (E.eu.mestre ? '<button class="b" data-do="voltar">Escolher outro caso</button>' : '<button class="b claro" data-do="sair">Sair da sala</button>')
+      : aba === 'central' || !E.eu.mestre ? '' : '<button class="b claro k-largo" data-do="revelar">Desistir e ver a verdade</button>');
+    if (aba === 'central') central(); else { $('caso').classList.remove('central'); document.getElementById('k-fala')?.remove() }
+  }
+  const capa = x => x.t === 'fechado' ? `<span class="k-foto fechada">${ico2('fechado')}</span>` : x.t === 'foto' && x.img ? `<span class="k-foto"><img src="casos/${x.img}.webp" alt="" loading="lazy" width="960" height="720"></span>` : `<span class="k-foto ${x.t}">${x.t === 'audio' ? ondas(x.id) : `<em>${esc(x.ini || '')}</em>`}</span>`;
+  const carta2 = (x, i) => `<button class="k-prova ${x.t}${vistas.has(x.id) || !meuD(x) ? '' : ' nova'}${meuD(x) ? '' : ' alheia'}" data-i="${x.id}" style="--r:${[-1.3, .8, -.6, 1.4][i % 4]}deg">${capa(x)}<b>${esc(x.tit)}</b><small>${ico2(x.t)}${x.t === 'fechado' ? 'com outra pessoa' : x.papel ? esc(x.papel) : x.t === 'audio' ? 'áudio' : x.t === 'chat' ? 'conversa' : x.t === 'foto' ? 'foto' : 'documento'}</small>${selo(x)}</button>`;
+  function envelopes() {
+    const d = D();
+    return `<button class="k-abre" data-do="abertura"><b>O caso</b><span>Ler e ouvir de novo</span></button>` + d.envelopes.map(e => e.trava
+      ? `<div class="k-lacre"><h3>${ico2('fechado')}${esc(e.tit)}</h3><p>${esc(e.sub)}</p><form data-trava="${e.id}"><label for="t-${e.id}">${esc(e.trava.perg)}</label><div><input id="t-${e.id}" ${e.trava.num ? `inputmode="numeric" maxlength="${e.trava.num}"` : 'maxlength="30"'} autocomplete="off"><button class="b">Abrir</button></div>${e.trava.erros ? `<p class="k-erro">${plural(e.trava.erros, 'tentativa errada', 'tentativas erradas')}${e.trava.dica ? '. ' + esc(e.trava.dica) : ''}</p>` : ''}</form></div>`
+      : `<h3>${esc(e.tit)}<small>${esc(e.sub)}</small></h3><div class="k-grade">${e.itens.map(carta2).join('')}</div>`).join('');
+  }
+  function aparelhos() {
+    return D().aparelhos.map(a => a.trava
+      ? `<div class="k-cel-tela ${a.fundo}"><div class="k-lock"><b>${esc(a.nome)}</b><form data-trava="${a.id}"><label for="t-${a.id}">${esc(a.trava.perg)}</label><div><input id="t-${a.id}" ${a.trava.num ? `inputmode="numeric" maxlength="${a.trava.num}"` : 'maxlength="30"'} autocomplete="off"><button class="b">Abrir</button></div>${a.trava.erros ? `<p class="k-erro">${plural(a.trava.erros, 'tentativa errada', 'tentativas erradas')}${a.trava.dica ? '. ' + esc(a.trava.dica) : ''}</p>` : ''}</form></div></div>`
+      : `<div class="k-cel-tela ${a.fundo} aberto"><div class="k-hora"><b>${esc(a.hora)}</b><span>${esc(a.data)}</span></div><div class="k-apps">${a.apps.map(p => `<button data-i="${p.id}" class="${meuD(p) ? '' : 'alheia'}"><i class="${p.tipo}">${ICOAPP[p.tipo] || ''}</i><span>${esc(p.nome)}</span>${p.n ? `<em>${p.n}</em>` : ''}${selo(p)}</button>`).join('')}</div><p class="k-nome-cel">${esc(a.nome)}</p></div>`).join('');
+  }
+  const ICOAPP = { conversas: '💬', fotos: '🖼', ligacoes: '📞', notas: '📝', banco: '💳', corridas: '🚗', mapa: '📍', casa: '🔑', arquivos: '📁', email: '✉', trilha: '📍' };
+  function quadro() {
+    const d = D();
+    return `<h3>O que a central já aceitou</h3><ul class="k-check">${d.perguntas.map(p => `<li class="${p.ok ? 'ok' : ''}"><i>${p.ok ? '✓' : ''}</i><span>${esc(p.txt)}</span></li>`).join('')}</ul>
+    <h3>Quem é quem</h3><ul class="k-sus">${d.pessoas.map(([n, i, t], k) => { const r = riscos(); return `<li class="${r.includes(k) ? 'fora' : ''}"><button data-s="${k}" aria-pressed="${r.includes(k)}">${retrato(k)}<span><b>${esc(n)}, ${i}</b><em>${esc(t)}</em></span></button></li>` }).join('')}</ul><p class="k-dica">Toque para riscar quem você descartou. Só você vê.</p>
+    <h3>Mural</h3>${E.notas?.length ? `<ul class="k-notas">${E.notas.map((n, i) => `<li style="--c:${CORES8[(n.de - 1) % 8]};--r:${[-1.2, .8, -.5, 1.3][i % 4]}deg"><p>${esc(n.txt)}</p><small>${esc(nomeDe(n.de))}</small></li>`).join('')}</ul>` : '<p class="k-dica">Nada fixado ainda. Escreva na Central com "nota:" para guardar aqui.</p>'}`;
+  }
+  function fimDossie() {
+    const d = D(), f = d.fim, est = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+    return `<div class="k-fim"><div class="k-culpa">${retrato(f.culpa || 0)}<span class="k-carimbo">${f.como === 'resolvido' ? 'Caso encerrado' : 'Arquivado'}</span></div>
+    <h2>${f.como === 'resolvido' ? 'Vocês fecharam o caso!' : 'A verdade, enfim'}</h2>
+    <p class="k-pontos">${f.como === 'resolvido' ? `<b class="k-estrela">${est(f.estrelas)}</b><br>` : ''}${plural(f.minutos, 'minuto', 'minutos')} de investigação</p>
+    <ul class="k-verd">${f.certos.map((c, i) => `<li class="${d.perguntas[i].ok ? 'sim' : 'nao'}"><small>${esc(d.perguntas[i].txt)}</small><b>${esc(c)}</b></li>`).join('')}</ul>
+    ${f.img ? `<div class="k-img" style="margin-top:16px"><img src="casos/${f.img}.webp" alt="" width="960" height="720"></div>` : ''}
+    ${f.som ? player(f.som[0], f.som[1]) + lerTxt(f.som[2]) : ''}
+    <p class="k-hist">${esc(f.txt)}</p><button class="k-sair" data-do="sair">Sair da sala</button></div>`;
+  }
+  // conversa com a central
+  function central() {
+    const d = D(); $('caso').classList.add('central');
+    const html = `<div class="k-conv">${d.chat.map(m => `<div class="k-msg2 ${m.de === 0 ? 'cen' : m.de === E.eu.id ? 'eu' : ''}">${m.de === 0 ? '<b>Central</b>' : m.nome ? `<b>${esc(m.nome)}</b>` : ''}<p>${esc(m.txt)}</p></div>`).join('')}${d.pensando ? '<div class="k-msg2 cen pensa"><b>Central</b><p><i></i><i></i><i></i></p></div>' : ''}</div>`;
+    const c = $('k-corpo'), antes = c.scrollHeight - c.scrollTop - c.clientHeight; bota(c, html); if (antes < 90) c.scrollTop = 1e6;
+    if (!document.getElementById('k-fala')) {
+      const f = document.createElement('form'); f.id = 'k-fala'; f.innerHTML = `<textarea rows="1" maxlength="3000" placeholder="Conte a teoria completa..." aria-label="Escrever para a central"></textarea><button class="b" aria-label="Enviar">▲</button><button type="button" class="b claro" data-do="ajuda">Ajuda</button>`;
+      T.mesa.insertBefore(f, $('k-manda'));
+      const a = f.firstChild, cresce = () => { a.style.height = 'auto'; a.style.height = Math.min(150, a.scrollHeight) + 'px' };
+      a.oninput = cresce; a.onkeydown = e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); f.requestSubmit() } };
+      f.onsubmit = e => { e.preventDefault(); const txt = a.value.trim(); if (!txt || D().pensando) return; if (/^nota:/i.test(txt)) { manda({ t: 'nota', txt: txt.slice(5).trim() }); recado('Fixado no quadro.') } else manda({ t: 'teoria', txt }); a.value = ''; cresce(); som.carta() };
+    }
+    document.getElementById('k-fala').querySelector('button').disabled = !!d.pensando || !!d.fim;
+  }
   // ---------- visor de provas
   let tocador = null; const para = () => { tocador?.pause(); tocador = null };
   const player = (arq, quem) => `<div class="k-player" data-som="${arq}"><button aria-label="Ouvir ${esc(quem)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tocar" d="M6 3l15 9-15 9z"/><path class="parar" d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg></button><div><b>${esc(quem)}</b>${ondas(arq)}</div><output>0:00</output></div>`;
@@ -149,13 +271,37 @@
       chat: () => `<div class="k-cel"><header>${esc(p.contato)}</header>${p.msgs.map(([d, t, h, a]) => `<div class="k-msg${d === 'Eu' ? ' eu' : ''}">${d === 'Eu' || p.contato.startsWith(d) ? '' : `<b>${esc(d)}</b>`}${a ? player(a, 'Áudio') + lerTxt(t) : `<p>${esc(t)}</p>`}<small>${esc(h)}</small></div>`).join('')}</div>`
     }[p.tipo]()}${minha && E.fase === 'jogo' ? `<button class="b k-largo" data-por="${id}" ${na || !E.eu.uso ? 'disabled' : ''}>${na ? 'Já está na mesa' : E.eu.uso ? `Pôr na mesa (${E.eu.uso === 1 ? 'resta 1' : `restam ${E.eu.uso}`})` : 'Suas provas deste ato já foram para a mesa'}</button>` : ''}`, 'v-' + p.tipo); pinta();
   }
+  let voltaPara = '';
+  function abreUnidade(id) {
+    const d = D(), u = [...d.envelopes.flatMap(e => e.itens || []), ...d.aparelhos.flatMap(a => a.apps || [])].find(x => x.id === id);
+    if (u?.t === 'fechado') return recado(`Essa parte está com ${nomeDe(u.dono)}. Peça para mostrar.`);
+    if (u && !meuD(u)) return recado(`Quem cuida disso é ${nomeDe(u.dono)}. Peça para mostrar na mesa.`);
+    vistas.add(id); som.carta(); abriu = id; abreVisor('<p class="k-de">Abrindo...</p>', 'v-' + (u?.t || 'doc')); manda({ t: 'ler', id });
+  }
+  const txtl = t => esc(t).replace(/\n/g, '<br>');
+  function pintaUnidade(u) {
+    if (!u) return fechaVisor();
+    const mostrar = E.d?.modo === 'dividido' && u.dono === E.eu.id && !u.aberto ? `<button class="b k-largo" data-mostra="${u.id}">Mostrar isto para a turma</button>` : '';
+    const corpo = {
+      doc: () => `<div class="k-doc k-papel ${u.papelCls || ''}">${u.html}</div>`,
+      foto: () => `<div class="k-img"><img src="casos/${u.img}.webp" alt="${esc(u.tit)}" width="960" height="720"></div>${u.txt ? `<p class="k-obs">${txtl(u.txt)}</p>` : ''}`,
+      audio: () => `${player(u.audio, u.quem)}${lerTxt(u.fala)}${u.txt ? `<p class="k-obs">${txtl(u.txt)}</p>` : ''}`,
+      chat: () => `<div class="k-cel"><header>${esc(u.com)}</header>${u.linhas.map(l => l.dia ? `<div class="k-dia">${esc(l.dia)}</div>` : `<div class="k-msg${l.eu ? ' eu' : ''}">${l.quem ? `<b>${esc(l.quem)}</b>` : ''}${l.audio ? player(l.audio, l.quem || 'Áudio') + lerTxt(l.txt) : l.img ? `<div class="k-img"><img src="casos/${l.img}.webp" alt="" loading="lazy" width="960" height="720"></div>${l.txt ? `<p>${esc(l.txt)}</p>` : ''}` : `<p>${esc(l.txt)}</p>`}<small>${esc(l.hora || '')}</small></div>`).join('')}</div>`,
+      app: () => `<div class="k-app">${u.itens.map(x => `<button class="k-linha" data-abre="${x.id}">${ico2(x.t)}<span><b>${esc(x.tit)}</b><em>${esc(x.ini)}</em></span>${x.quando ? `<small>${esc(x.quando)}</small>` : ''}</button>`).join('')}</div>`
+    }[u.t];
+    abreVisor(`${voltaPara && voltaPara !== u.id ? '<button class="k-volta" data-volta>‹ Voltar</button>' : ''}<p class="k-de">${ico2(u.t)}${esc(u.papel || u.nome || u.com || '')}</p><h2>${esc(u.tit || u.nome)}</h2>${corpo ? corpo() : ''}${mostrar}`, 'v-' + u.t);
+  }
   function abertura() {
+    if (E.fase === 'dossie') { const d = D(); return abreVisor(`<p class="k-de">${ico2('doc')}Abertura do caso</p><h2>${esc(d.titulo)}</h2><div class="k-doc"><p>${txtl(d.abertura)}</p></div>${d.som ? player(d.som[0], d.som[1]) + lerTxt(d.som[2]) : ''}<p class="k-obs">${txtl(d.recado)}</p><button class="b k-largo" data-fecha>Começar</button>`, 'v-abre') }
     const c = E.caso, a = g(E.eu.id).areas;
     abreVisor(`<p class="k-de">${ico('arquivo')}Relatório de abertura</p><h2>${esc(c.titulo)}</h2><div class="k-doc"><p>${esc(c.abertura)}</p></div>${player(c.som[0], c.som[1])}${lerTxt(c.som[2])}${E.eu.telao ? '' : a.length ? `<div class="k-cargo">${a.map(ico).join('')}<p>Você cuida de <b>${a.map(x => esc(E.areas[x])).join(', ').replace(/, ([^,]*)$/, ' e $1')}</b>. Só você vê essas provas.</p></div>` : ''}${E.segredo ? '<p class="k-obs">Você tem um papel secreto. Veja no alto da aba Provas, sem ninguém por perto.</p>' : ''}<button class="b k-largo" data-fecha>Começar</button>`, 'v-abre');
   }
   visor.onclick = e => {
     const t = e.target; if (t === visor || t.closest('.k-x,[data-fecha]')) return fechaVisor();
     const p = t.closest('[data-por]'); if (p) { manda({ t: 'mostrar', id: p.dataset.por }); return fechaVisor() }
+    const mo = t.closest('[data-mostra]'); if (mo) { manda({ t: 'mostrarun', id: mo.dataset.mostra }); return fechaVisor() }
+    const ab = t.closest('[data-abre]'); if (ab) { voltaPara = abriu; return abreUnidade(ab.dataset.abre) }
+    if (t.closest('[data-volta]')) return abreUnidade(voltaPara);
     const im = t.closest('.k-img'); if (im) { const z = im.classList.toggle('perto'); if (z) { const r = im.getBoundingClientRect(), x = (e.clientX - r.x) / r.width, y = (e.clientY - r.y) / r.height; im.scrollTo(im.scrollWidth * x - r.width / 2, im.scrollHeight * y - r.height / 2) } return }
     const b = t.closest('.k-player button'); if (b) toca(b.parentNode);
   };
@@ -173,19 +319,27 @@
   T.mesa.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !E) return; const d = b.dataset;
     if (d.p) return abreProva(d.p);
+    if (d.i) return abreUnidade(d.i);
     if (d.a) { aba = d.a; som.tecla(); return pinta() }
-    if (d.c) { som.tecla(); return manda({ t: 'config', caso: +d.c }) }
+    if (d.c) { som.tecla(); return manda({ t: 'config', caso: d.c }) }
     if (d.m) { som.tecla(); return manda({ t: 'config', modo: d.m }) }
+    if (d.x) { som.tecla(); return manda({ t: 'config', acesso: d.x }) }
     if (d.g) { const x = g(+d.g); return recado(`${x.nome}: ${x.areas.length ? x.areas.map(a => E.areas[a]).join(' e ') : 'sem provas próprias'}${x.on ? '' : ' (fora do ar)'}`) }
-    if (d.s) { const k = +d.s, r = riscos(); gravar('riscos-' + E.sala + E.caso.id, r.includes(k) ? r.filter(x => x !== k) : [...r, k]); som.risco?.(); return pinta() }
+    if (d.s) { const k = +d.s, r = riscos(); gravar('riscos-' + E.sala + (E.caso?.id || E.d.caso), r.includes(k) ? r.filter(x => x !== k) : [...r, k]); som.risco?.(); return pinta() }
     if (d.v) { if (!voto.muda) voto = { ...(E.voto || {}), ...voto, muda: true }; voto[d.v] = +d.i; som.tecla(); return pinta() }
     ({
       comecar: () => manda({ t: 'comecar' }), repartir: () => manda({ t: 'repartir' }), voltar: () => manda({ t: 'voltar' }), abertura, convidar,
+      ajuda: () => { som.tecla(); manda({ t: 'ajuda' }) },
+      revelar: () => aviso('Desistir do caso?', '<p>A central conta a verdade inteira. O caso fica marcado como revelado e não dá para jogar de novo com estas contas.</p>', [['Contar tudo', () => manda({ t: 'revelar' })], ['Continuar investigando']]),
       ato: () => aviso(E.ato < E.caso.atos ? 'Abrir o ato 2?' : 'Encerrar as buscas?', E.ato < E.caso.atos ? '<p>Provas novas chegam para todo mundo. Confira se a turma já contou o que achou.</p>' : '<p>Não chegam mais provas, e cada pessoa faz a sua acusação.</p>', [['Seguir', () => manda({ t: 'ato' })], ['Ainda não']]),
       acusar: () => { const { quem, como, porque } = voto; voto = {}; som.acerto(); vibra(30); manda({ t: 'acusar', quem, como, porque }) },
       encerrar: () => { const f = E.gente.filter(x => !x.telao && x.on && !x.votou).length; f ? aviso('Revelar agora?', `<p>${f === 1 ? 'Uma pessoa ainda não acusou.' : `${f} pessoas ainda não acusaram.`}</p>`, [['Revelar', () => manda({ t: 'encerrar' })], ['Esperar']]) : manda({ t: 'encerrar' }) },
       sair: () => sai()
     })[d.do]?.();
+  });
+  T.mesa.addEventListener('submit', e => {
+    const f = e.target.closest('[data-trava]'); if (!f) return; e.preventDefault();
+    const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; i.blur(); som.tecla(); manda({ t: 'abrir', id: f.dataset.trava, resp: v });
   });
   // papel secreto: só aparece enquanto o dedo segura
   T.mesa.addEventListener('pointerover', () => armaSegredo()); T.mesa.addEventListener('focusin', () => armaSegredo());
@@ -203,6 +357,7 @@
   document.addEventListener('tela', e => {
     fechaVisor(); if (e.detail !== 'caso') return; $('k-nome').value ||= ler('caso-nome', '') || (/^Jogador/.test(nomes[0] || '') ? '' : nomes[0] || '');
     if (E) return T.abre(); if (conv && !$('k-cod').value) $('k-cod').value = conv;
+    pintaConta(); if (podeConta && conta.entrou()) conta.fala('eu').then(j => { conta.grava(j); pintaConta() }).catch(() => pintaConta());
     if (sessao) { diz('Voltando para a sala...'); liga(sessao) } else fetch(SERVIDOR.replace(/^ws/, 'http') + '/saude').catch(() => {});
   });
 })();
