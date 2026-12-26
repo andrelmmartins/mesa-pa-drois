@@ -58,7 +58,7 @@
 }
 // Disco Doido: hóquei de mesa com dois rebatedores
 {
-  const R = 5, M = 9, GOL = 38, VMAX = 175; let meta = 5, W = 100, H, k, pts, d, bat, dedos, laco, rastro, tremor, flash, saque;
+  const R = 5, M = 9, GOL = 38, VMAX = 175; let meta = 5, W = 100, H, k, pts, d, bat, dedos, laco, rastro, tremor, flash, saque, preso, livre, mudoAte = 0;
   const T = telaJogo({
     id: 'hoquei', nome: 'Disco Doido', cor: '#7fe0ea', aoSair: () => laco?.para(),
     regras: ['Deitem o celular na mesa, um de cada lado.', 'Arraste o seu rebatedor com o dedo. Ele não passa do meio.', 'Mande o disco para dentro do gol do outro lado.', 'Quem leva o gol recebe o disco. Ganha quem chegar primeiro à meta.'],
@@ -70,29 +70,61 @@
   const mede = () => { medeCanvas(c); k = c.width / W; H = c.height / k };
   $('h-ir').onclick = comeca;
   function comeca() { pts = [0, 0]; dedos = {}; T.abre(); mede(); centro(-1); desenha(); contagem(T, joga) }
-  function centro(q) { d = { x: 50, y: q < 0 ? H / 2 : q ? H * .36 : H * .64, vx: 0, vy: 0, g: 0 }; bat = [0, 1].map(i => ({ x: 50, y: i ? H * .14 : H * .86, vx: 0, vy: 0, tx: 50, ty: i ? H * .14 : H * .86 })); rastro = []; tremor = 0; flash = 0 }
+  function centro(q) { d = { x: 50, y: q < 0 ? H / 2 : q ? H * .36 : H * .64, vx: 0, vy: 0, g: 0 }; bat = [0, 1].map(i => ({ x: 50, y: i ? H * .14 : H * .86, vx: 0, vy: 0, tx: 50, ty: i ? H * .14 : H * .86 })); rastro = []; tremor = 0; flash = 0; preso = 0; livre = 0 }
   function joga() { laco = new Laco(dt => { for (let i = 0; i < 4; i++) if (passo(dt / 4)) return; tremor *= .86; desenha() }) }
+  const boca = GOL / 2 - R * .4;
+  const bate = f => { const t = performance.now(); if (f > 12 && t > mudoAte) { mudoAte = t + 70; nota(210, 0, .045, 'square', Math.min(.2, f / 600), 120) } };
+  // Mantém o disco dentro da mesa. Devolve em que paredes ele encostou
+  function paredes(quica) {
+    let px = 0, py = 0; const q = quica ? .92 : 0, fora = d.y < R ? R - d.y : d.y > H - R ? d.y - H + R : 0;
+    if (d.x < R) { d.x = R; px = 1 } else if (d.x > W - R) { d.x = W - R; px = -1 }
+    if (fora) {
+      const c = d.x - 50;
+      if (Math.abs(c) >= boca) {
+        if (fora > 2) { d.x = 50 + Math.sign(c) * (boca - .01); px = -Math.sign(c) } // já entrou no gol: bate na trave por dentro
+        else { py = d.y < R ? 1 : -1; d.y = py > 0 ? R : H - R }
+      }
+    }
+    if (px && d.vx * px < 0) { if (quica) bate(Math.abs(d.vx)); d.vx = px * Math.abs(d.vx) * (Math.abs(d.vx) < 42 ? q * .35 : q) }
+    if (py && d.vy * py < 0) { if (quica) bate(Math.abs(d.vy)); d.vy = py * Math.abs(d.vy) * (Math.abs(d.vy) < 42 ? q * .35 : q) }
+    return [px, py];
+  }
   function passo(dt) {
     if (!dt) return;
+    livre = Math.max(0, livre - dt); let espremido = false;
     bat.forEach((b, i) => {
-      const l = i ? [M, H / 2 - M] : [H / 2 + M, H - M], tx = Math.max(M, Math.min(W - M, b.tx)), ty = Math.max(l[0], Math.min(l[1], b.ty));
+      const l = i ? [M, H / 2 - M] : [H / 2 + M, H - M], tx = Math.max(M, Math.min(W - M, b.tx)), ty = Math.max(l[0], Math.min(l[1], b.ty)), ax = b.x, ay = b.y;
       let dx = (tx - b.x) * .45, dy = (ty - b.y) * .45; const v = Math.hypot(dx, dy), m = 320 * dt; if (v > m) { dx *= m / v; dy *= m / v }
       b.x += dx; b.y += dy; b.vx = dx / dt; b.vy = dy / dt;
-      const nx = d.x - b.x, ny = d.y - b.y, q = Math.hypot(nx, ny) || .01;
-      if (q < R + M) {
-        const ux = nx / q, uy = ny / q; d.x = b.x + ux * (R + M); d.y = b.y + uy * (R + M);
-        const rel = (d.vx - b.vx) * ux + (d.vy - b.vy) * uy;
-        if (rel < 0) { d.vx -= 1.85 * rel * ux; d.vy -= 1.85 * rel * uy; const f = Math.min(1, -rel / 150); if (f > .06) { nota(300 + f * 500, 0, .06, 'triangle', .15 + f * .35, 160); vibra(8 + f * 20); tremor = f * 1.6 } }
+      let nx = d.x - b.x, ny = d.y - b.y, q = Math.hypot(nx, ny);
+      if (livre || q >= R + M) return b.trava = false;
+      if (q < .01) { nx = 0; ny = i ? 1 : -1; q = 1 }
+      const ux = nx / q, uy = ny / q; d.x = b.x + ux * (R + M); d.y = b.y + uy * (R + M);
+      const x0 = d.x, y0 = d.y, [px, py] = paredes(false), aperta = Math.hypot(d.x - x0, d.y - y0) > .01;
+      if (aperta) {
+        // sem espaço para o disco: quem recua é o rebatedor, e o disco escorrega pela parede
+        const mx = b.x - d.x, my = b.y - d.y, k = Math.hypot(mx, my) || 1; b.x = d.x + mx / k * (R + M); b.y = d.y + my / k * (R + M);
+        espremido = true; b.trava = true; b.vx = b.vy = 0;
+        if (px && !py) d.vy = (Math.abs(d.y - b.y) > .6 ? Math.sign(d.y - b.y) : d.y < H / 2 ? 1 : -1) * Math.max(38, Math.abs(d.vy));
+        else if (py && !px) d.vx = (Math.abs(d.x - b.x) > .6 ? Math.sign(d.x - b.x) : d.x < 50 ? 1 : -1) * Math.max(38, Math.abs(d.vx));
+        else d.vx = d.vy = 0;
+        return;
+      }
+      if (b.trava) { b.vx = (b.x - ax) / dt * .3; b.vy = (b.y - ay) / dt * .3 }
+      const rel = (d.vx - b.vx) * ux + (d.vy - b.vy) * uy;
+      if (rel < 0) {
+        const e = rel > -42 ? 1.15 : 1.85; d.vx -= e * rel * ux; d.vy -= e * rel * uy; const f = Math.min(1, -rel / 150), t = performance.now();
+        if (f > .06 && t > mudoAte) { mudoAte = t + 60; nota(300 + f * 500, 0, .06, 'triangle', .15 + f * .35, 160); vibra(8 + f * 20); tremor = f * 1.6 }
       }
     });
+    // disco entre os dois rebatedores, no meio da mesa
+    if (!livre && bat.every(b => Math.hypot(d.x - b.x, d.y - b.y) < R + M + .3)) { espremido = true; bat.forEach(b => { const mx = b.x - d.x, my = b.y - d.y, k = Math.hypot(mx, my) || 1; b.x = d.x + mx / k * (R + M); b.y = d.y + my / k * (R + M) }); d.vx = (d.x < 50 ? 1 : -1) * 45; d.vy = 0 }
+    // preso por muito tempo: o disco escapa para o meio
+    preso = espremido ? preso + dt : Math.max(0, preso - dt * 2);
+    if (preso > .55) { preso = 0; livre = .38; const a = Math.atan2(H / 2 - d.y, 50 - d.x); d.vx = Math.cos(a) * 95; d.vy = Math.sin(a) * 95; som.solta() }
     const v = Math.hypot(d.vx, d.vy); if (v > VMAX) { d.vx *= VMAX / v; d.vy *= VMAX / v }
     const at = Math.exp(-.32 * dt); d.vx *= at; d.vy *= at; d.x += d.vx * dt; d.y += d.vy * dt; d.g += d.vx * dt * .05;
-    const bate = f => { if (f > 12) { nota(210, 0, .045, 'square', Math.min(.2, f / 600), 120) } };
-    if (d.x < R) { d.x = R; bate(Math.abs(d.vx)); d.vx = Math.abs(d.vx) * .92 } if (d.x > W - R) { d.x = W - R; bate(Math.abs(d.vx)); d.vx = -Math.abs(d.vx) * .92 }
-    const naBoca = Math.abs(d.x - 50) < GOL / 2 - R * .4;
-    if (!naBoca || d.y > R && d.y < H - R) { if (d.y < R) { d.y = R; bate(Math.abs(d.vy)); d.vy = Math.abs(d.vy) * .92 } if (d.y > H - R) { d.y = H - R; bate(Math.abs(d.vy)); d.vy = -Math.abs(d.vy) * .92 } }
-    // disco espremido na parede: o rebatedor cede
-    bat.forEach(b => { const nx = b.x - d.x, ny = b.y - d.y, q = Math.hypot(nx, ny) || .01; if (q < R + M - .2) { b.x = d.x + nx / q * (R + M); b.y = d.y + ny / q * (R + M) } });
+    paredes(true);
     if (d.y < -R || d.y > H + R) { gol(d.y < 0 ? 0 : 1); return true }
   }
   function gol(g) {
@@ -138,11 +170,16 @@
     mesa: `<div class="placar"></div><canvas id="w-tela" aria-label="Horta da minhoca"></canvas><p class="fala" aria-live="polite"></p>`
   });
   opcoesSemSom('w-modo', modo, v => { modo = v; $('w-nomes').hidden = v === 'so'; $('w-rec').textContent = v === 'so' ? `Recorde da casa: ${pontosTxt(ler('rec-minhoca', 0))}.` : 'Um dedo de cada em sua metade da tela.' });
-  const c = $('w-tela'), x = c.getContext('2d');
+  const c = $('w-tela'), x = c.getContext('2d'), solo = document.createElement('canvas');
   $('w-ir').onclick = () => { vit = [0, 0]; T.abre(); rodada() };
-  function mede() { medeCanvas(c); L = Math.max(12, Math.floor(c.height / (c.width / C))); lado = Math.min(c.width / C, c.height / L); ox = (c.width - lado * C) / 2; oy = (c.height - lado * L) / 2 }
+  function mede() { medeCanvas(c); L = Math.max(12, Math.floor(c.height / (c.width / C))); lado = Math.min(c.width / C, c.height / L); ox = (c.width - lado * C) / 2; oy = (c.height - lado * L) / 2;
+    // a terra não muda: é desenhada uma vez só e copiada a cada quadro
+    solo.width = c.width; solo.height = c.height; const z = solo.getContext('2d'), s = lado; z.fillStyle = '#cf9b6c'; z.fillRect(0, 0, c.width, c.height); z.translate(ox, oy);
+    z.fillStyle = '#8a5a36'; z.beginPath(); z.roundRect(0, 0, C * s, L * s, s * .6); z.fill(); z.clip(); z.fillStyle = '#96653f'; for (let b = 0; b < L; b += 2) z.fillRect(0, b * s, C * s, s);
+    if (modo === 'duelo') { z.fillStyle = '#ffffff30'; z.fillRect(0, L * s / 2 - s * .04, C * s, s * .08) }
+  }
   function rodada() {
-    mede(); dedos = {}; fimJ = false; t = 0; passo = .2; comida = []; const m = C >> 1;
+    mede(); dedos = {}; fimJ = false; t = 0; passo = .17; comida = []; const m = C >> 1;
     const cria = (cx, cy, dir) => ({ corpo: [0, 1, 2].map(i => [cx, cy - DIR[dir][1] * i]), rabo: [cx, cy - DIR[dir][1] * 3], dir, fila: [], cresce: 0, pts: 0, viva: true });
     ms = modo === 'duelo' ? [cria(m - 3, L - 5, 'u'), cria(m + 3, 4, 'd')] : [cria(m, L - 5, 'u')];
     planta(); planta(); placar(); T.fala(modo === 'duelo' ? `${quem(1)} em cima, ${quem(0)} embaixo.` : 'Deslize para virar.'); desenha(); contagem(T, () => laco = new Laco(quadro));
@@ -155,7 +192,7 @@
   }
   function anda() {
     const nov = ms.map(m => { while (m.fila.length) { const d = m.fila.shift(); if (DIR[d][0] !== -DIR[m.dir][0] || DIR[d][1] !== -DIR[m.dir][1]) { m.dir = d; break } } const [a, b] = m.corpo[0], [p, q] = DIR[m.dir]; return [a + p, b + q] });
-    ms.forEach((m, i) => { const f = comida.find(f => f.a === nov[i][0] && f.b === nov[i][1]); if (!f) return; comida.splice(comida.indexOf(f), 1); const v = f.ouro ? 3 : 1; m.cresce += v; m.pts += v; f.ouro ? som.pontos(3) : (nota(520 + m.pts * 12, 0, .07, 'triangle', .35, 820), sopro(0, .05, 2500, 1500, .15)); vibra(20); planta(); passo = Math.max(.095, passo * .975); if (modo === 'so') placar() });
+    ms.forEach((m, i) => { const f = comida.find(f => f.a === nov[i][0] && f.b === nov[i][1]); if (!f) return; comida.splice(comida.indexOf(f), 1); const v = f.ouro ? 3 : 1; m.cresce += v; m.pts += v; f.ouro ? som.pontos(3) : (nota(520 + m.pts * 12, 0, .07, 'triangle', .35, 820), sopro(0, .05, 2500, 1500, .15)); vibra(20); planta(); passo = Math.max(.09, passo * .98); if (modo === 'so') placar() });
     ms.forEach(m => { if (m.cresce) { m.cresce--; m.rabo = m.corpo.at(-1); m.parou = true } else { m.rabo = m.corpo.pop(); m.parou = false } });
     const bate = ms.map((m, i) => { const [a, b] = nov[i]; return a < 0 || b < 0 || a >= C || b >= L || ocupa(a, b) || ms.length > 1 && nov[1 - i][0] === a && nov[1 - i][1] === b });
     if (bate.includes(true)) { ms.forEach((m, i) => { if (m.parou) m.corpo.pop(); m.corpo.push(m.rabo); m.viva = !bate[i] }); t = passo; return fim(bate) }
@@ -172,24 +209,25 @@
   }
   function desenha() {
     const s = lado, P = (a, b) => [(a + .5) * s, (b + .5) * s], f = Math.min(1, t / passo), mix = (p, q, f) => [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
-    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, c.width, c.height); x.translate(ox, oy);
-    x.fillStyle = '#8a5a36'; x.beginPath(); x.roundRect(0, 0, C * s, L * s, s * .6); x.fill(); x.save(); x.clip(); x.fillStyle = '#96653f'; for (let b = 0; b < L; b += 2) x.fillRect(0, b * s, C * s, s);
-    if (modo === 'duelo') { x.fillStyle = '#ffffff30'; x.fillRect(0, L * s / 2 - s * .04, C * s, s * .08) } x.restore();
+    x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(solo, 0, 0); x.translate(ox, oy);
     comida.forEach(q => {
       const [a, b] = P(q.a, q.b), z = Math.min(1, q.t * 5) * (1 + Math.sin(q.t * 5) * .07); x.save(); x.translate(a, b); x.scale(z, z);
       if (q.ouro) { x.fillStyle = '#ffc928'; for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(Math.cos(i * 1.257) * s * .24, Math.sin(i * 1.257) * s * .24, s * .19, 0, 7); x.fill() } x.fillStyle = '#fff3d6'; x.beginPath(); x.arc(0, 0, s * .16, 0, 7); x.fill() }
       else { x.rotate(-.6); x.fillStyle = '#9fd964'; x.beginPath(); x.ellipse(0, 0, s * .4, s * .23, 0, 0, 7); x.fill(); x.strokeStyle = '#3f7d2c'; x.lineWidth = s * .07; x.beginPath(); x.moveTo(-s * .46, 0); x.lineTo(s * .22, 0); x.stroke() } x.restore();
     });
     ms.forEach((m, i) => {
-      const [cor, luz] = PELE[i], b = m.corpo, h = fimJ ? b[0] : mix(b[1], b[0], f), pts = [h, ...b.slice(1), ...(fimJ || m.parou ? [] : [mix(m.rabo, b.at(-1), f)])]; if (!fimJ && !m.parou) pts.splice(-2, 1);
+      const [cor, luz] = PELE[i], b = m.corpo, h = fimJ ? b[0] : mix(b[1], b[0], f), pts = [h, ...b.slice(1), ...(fimJ || m.parou ? [] : [mix(m.rabo, b.at(-1), f)])];
       const via = () => { x.beginPath(); pts.forEach((p, j) => x[j ? 'lineTo' : 'moveTo'](...P(...p))) }; x.lineCap = x.lineJoin = 'round';
-      x.strokeStyle = '#34111f40'; x.lineWidth = s * .78; x.save(); x.translate(0, s * .1); via(); x.stroke(); x.restore(); x.strokeStyle = cor; via(); x.stroke(); x.strokeStyle = luz; x.lineWidth = s * .2; x.setLineDash([s * .01, s * .5]); via(); x.stroke(); x.setLineDash([]);
-      const [a, e] = P(...h); x.fillStyle = cor; x.beginPath(); x.arc(a, e, s * .52, 0, 7); x.fill(); carinha(x, a, e, s * .54, m.viva ? 'feliz' : 'susto', { u: 0, d: Math.PI, l: -Math.PI / 2, r: Math.PI / 2 }[m.dir]);
+      x.lineWidth = s * .78; x.strokeStyle = '#34111f40'; x.save(); x.translate(0, s * .1); via(); x.stroke(); x.restore(); x.strokeStyle = cor; via(); x.stroke();
+      x.fillStyle = luz; x.beginPath(); b.slice(1).forEach(p => { const [u, v] = P(...p); x.moveTo(u + s * .13, v); x.arc(u, v, s * .13, 0, 7) }); x.fill();
+      const [a, e] = P(...h); x.fillStyle = cor; x.beginPath(); x.arc(a, e, s * .52, 0, 7); x.fill(); const alvo = { u: 0, d: Math.PI, l: -Math.PI / 2, r: Math.PI / 2 }[m.dir]; m.giro ??= alvo;
+      m.giro += Math.atan2(Math.sin(alvo - m.giro), Math.cos(alvo - m.giro)) * .3; carinha(x, a, e, s * .54, m.viva ? 'feliz' : 'susto', m.giro);
     });
   }
-  const vira = (i, d) => { const m = ms?.[i]; if (m && m.fila.length < 2) m.fila.push(d) };
+  // só entra na fila o que muda a direção: repetir o deslize não atrasa a próxima curva
+  const vira = (i, d) => { const m = ms?.[i]; if (!m || fimJ) return; const u = m.fila.at(-1) || m.dir; if (DIR[d][0] === 0 === (DIR[u][0] === 0)) return; if (m.fila.length < 2) m.fila.push(d); else m.fila[1] = d };
   c.onpointerdown = e => { const r = c.getBoundingClientRect(); dedos[e.pointerId] = { i: modo === 'duelo' && e.clientY - r.y < r.height / 2 ? 1 : 0, x: e.clientX, y: e.clientY }; c.setPointerCapture(e.pointerId) };
-  c.onpointermove = e => { const p = dedos?.[e.pointerId]; if (!p) return; const a = e.clientX - p.x, b = e.clientY - p.y; if (Math.max(Math.abs(a), Math.abs(b)) < 16) return; const d = Math.abs(a) > Math.abs(b) ? a > 0 ? 'r' : 'l' : b > 0 ? 'd' : 'u'; p.x = e.clientX; p.y = e.clientY; if (d !== p.d) { p.d = d; vira(p.i, d) } };
+  c.onpointermove = e => { const p = dedos?.[e.pointerId]; if (!p) return; const a = e.clientX - p.x, b = e.clientY - p.y; if (Math.max(Math.abs(a), Math.abs(b)) < 10) return; const d = Math.abs(a) > Math.abs(b) ? a > 0 ? 'r' : 'l' : b > 0 ? 'd' : 'u'; p.x = e.clientX; p.y = e.clientY; vira(p.i, d) };
   c.onpointerup = c.onpointercancel = e => { if (dedos) delete dedos[e.pointerId] };
   addEventListener('keydown', e => { if (T.mesa.hidden || !$('aviso').hidden) return; const a = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r' }[e.key], w = { w: 'u', s: 'd', a: 'l', d: 'r' }[e.key]; if (a) { e.preventDefault(); vira(0, a) } if (w) vira(modo === 'duelo' ? 1 : 0, w) });
 }
