@@ -1,5 +1,6 @@
 // Casos originais do Caso da Vez.
 // Cada prova: área, ato em que aparece, título e conteúdo (img, texto, audio ou chat).
+// Suspeito: nome, idade, descrição e tipo de cabelo do retrato.
 // No chat, o quarto item de uma mensagem é o arquivo de áudio, e o texto vira a transcrição.
 export const AREAS = {
   policia: 'Polícia', pericia: 'Perícia', celular: 'Celular', imprensa: 'Imprensa',
@@ -21,12 +22,12 @@ export const CASOS = [
     abertura: 'Sábado, 14 de março. O Hotel Miramar da Serra completa 40 anos com uma festa para 120 convidados. Às 22h12, uma camareira encontra o dono, Otávio Rebouças, sem vida à mesa do escritório. Há dois copos diante dele. Lá embaixo, a música não parou.',
     som: ['brinde-emergencia', 'Ligação para a emergência, 22h14', 'Alô? É do Hotel Miramar da Serra! Pelo amor de Deus, manda alguém... É o seu Otávio. Ele tá sentado na mesa, eu chamei, ele não responde. Ele tá gelado, moça. Tem dois copos aqui... e a festa tá rolando lá embaixo, ninguém sabe de nada!'],
     suspeitos: [
-      ['Helena Rebouças', 55, 'Esposa. Organizou a festa e fez o brinde oficial.'],
-      ['Caio Rebouças', 29, 'Filho. Trabalhou um mês no hotel e saiu brigado.'],
-      ['Lívia Prado', 38, 'Gerente do hotel. Braço direito de Otávio.'],
-      ['Nestor Falcão', 63, 'Médico e sócio minoritário do hotel.'],
-      ['Bruna Sales', 33, 'Cantora contratada para a noite.'],
-      ['Josué Lima', 47, 'Jardineiro. Cuida do depósito de produtos do jardim.']
+      ['Helena Rebouças', 55, 'Esposa. Organizou a festa e fez o brinde oficial.', 0],
+      ['Caio Rebouças', 29, 'Filho. Trabalhou um mês no hotel e saiu brigado.', 1],
+      ['Lívia Prado', 38, 'Gerente do hotel. Braço direito de Otávio.', 2],
+      ['Nestor Falcão', 63, 'Médico e sócio minoritário do hotel.', 3],
+      ['Bruna Sales', 33, 'Cantora contratada para a noite.', 4],
+      ['Josué Lima', 47, 'Jardineiro. Cuida do depósito de produtos do jardim.', 5]
     ],
     como: ['Remédio do coração trocado', 'Veneno do jardim posto no copo', 'Empurrão na escada do escritório', 'Fumaça da lareira entupida'],
     porque: ['Receber a herança', 'Ciúme de um caso antigo', 'Esconder um desvio de dinheiro', 'Dívida de jogo'],
@@ -58,12 +59,12 @@ export const CASOS = [
     abertura: 'Madrugada de 23 de junho. A sanfona de prata do mestre Zé Baraúna, feita em 1948, ia sair do museu pela primeira vez para abrir o São João. Às 6h10, o vigia do dia chega para trabalhar e encontra o colega da noite, Seu Damião, morto na guarita. A vitrine está quebrada e a sanfona sumiu. O último sinal de vida de Damião é um áudio, mandado à 1h04.',
     som: ['sanfona-vigia', 'Último áudio de Seu Damião, 1h04', 'Ô Wesley... tu deixou café pra mim na guarita, foi? Tinha até um bilhetinho... Rapaz, tá me dando um sono esquisito... as vista tudo embaçada. Se eu não atender, tu liga pra cá, visse? Liga pra cá...'],
     suspeitos: [
-      ['Tonho Candeeiro', 58, 'Sanfoneiro famoso. Sempre disse que a sanfona devia ser dele.'],
-      ['Marilda Queiroga', 51, 'Diretora do museu, que está afundado em dívidas.'],
-      ['Wesley Nunes', 34, 'Vigia do dia. Achou o corpo e devia dinheiro ao morto.'],
-      ['Dalva Firmino', 45, 'Restauradora. Cuidou da sanfona nos últimos meses.'],
-      ['Anselmo Bellini', 66, 'Colecionador italiano. Dizem que tem negócios sujos.'],
-      ['Ritinha Baraúna', 27, 'Neta do mestre. Acha que a sanfona é da família.']
+      ['Tonho Candeeiro', 58, 'Sanfoneiro famoso. Sempre disse que a sanfona devia ser dele.', 5],
+      ['Marilda Queiroga', 51, 'Diretora do museu, que está afundado em dívidas.', 2],
+      ['Wesley Nunes', 34, 'Vigia do dia. Achou o corpo e devia dinheiro ao morto.', 1],
+      ['Dalva Firmino', 45, 'Restauradora. Cuidou da sanfona nos últimos meses.', 0],
+      ['Anselmo Bellini', 66, 'Colecionador italiano. Dizem que tem negócios sujos.', 3],
+      ['Ritinha Baraúna', 27, 'Neta do mestre. Acha que a sanfona é da família.', 4]
     ],
     como: ['Arrombou o museu, dopou o vigia e levou a peça', 'Comprou o vigia para abrir a porta e depois o calou', 'Trocou a peça antes, dopou o vigia e encenou o roubo', 'Escondeu a peça numa visita e voltou para matar o vigia'],
     porque: ['Receber o seguro', 'Vender a original para um colecionador', 'Rivalidade entre sanfoneiros', 'Devolver a peça à família'],
@@ -94,12 +95,12 @@ export const CASOS = [
     abertura: 'Sexta-feira, 18 de setembro. Nina Valente, do podcast Fio Solto, prometeu publicar à meia-noite um episódio que acabaria com a carreira de um deputado. Às 22h55, ela saiu de casa com uma mochila. O episódio nunca foi ao ar. Às 5h30 de sábado, um pescador encontrou o corpo de Nina no canal, atrás do Posto Avenida.',
     som: ['nina-podcast', 'Chamada do episódio, sexta-feira', 'Aqui é Nina Valente, e este é o Fio Solto. À meia-noite de hoje, eu vou contar quem comprou o silêncio de uma cidade inteira. E se este episódio não for ao ar... é porque alguém puxou o fio antes de mim.'],
     suspeitos: [
-      ['Igor Matos', 35, 'Produtor e sócio de Nina no podcast.'],
-      ['Pedro Valente', 28, 'Irmão mais novo. Vivia pedindo dinheiro.'],
-      ['Cecília Rios', 40, 'Apresentadora e ex-colega. Perdeu audiência para Nina.'],
-      ['Haroldo Pimenta', 57, 'Deputado. O episódio era sobre ele.'],
-      ['Léo Duarte', 33, 'Ex-namorado. Não aceitou bem o fim.'],
-      ['Tânia Braga', 62, 'Síndica do prédio. Vivia brigando por causa do barulho.']
+      ['Igor Matos', 35, 'Produtor e sócio de Nina no podcast.', 1],
+      ['Pedro Valente', 28, 'Irmão mais novo. Vivia pedindo dinheiro.', 5],
+      ['Cecília Rios', 40, 'Apresentadora e ex-colega. Perdeu audiência para Nina.', 4],
+      ['Haroldo Pimenta', 57, 'Deputado. O episódio era sobre ele.', 3],
+      ['Léo Duarte', 33, 'Ex-namorado. Não aceitou bem o fim.', 1],
+      ['Tânia Braga', 62, 'Síndica do prédio. Vivia brigando por causa do barulho.', 2]
     ],
     como: ['Forçou Nina a entrar num carro na portaria', 'Atraiu Nina ao estúdio antigo com uma mensagem falsa', 'Seguiu Nina pela rua e a empurrou no canal', 'Esperou Nina no posto de gasolina'],
     porque: ['Ciúme do fim do namoro', 'Disputa por audiência', 'Vendeu o silêncio do episódio ao deputado', 'Briga antiga por causa do barulho'],
