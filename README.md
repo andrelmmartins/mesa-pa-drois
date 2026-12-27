@@ -1,6 +1,6 @@
 # Mesa da Turma
 
-Coleção de 35 jogos de festa para 1 a 8 pessoas, no mesmo celular ou tablet, em HTML, CSS e JavaScript puros, sem build. O **Caso da Vez** é online: cada pessoa entra com o próprio celular.
+Coleção de 35 jogos de festa para 1 a 8 pessoas, no mesmo celular ou tablet, em HTML, CSS e JavaScript puros, sem build. O **Caso da Vez** e o **Bingo** são online: cada pessoa entra com o próprio celular.
 
 | Jogo | O que é | Pessoas |
 | --- | --- | --- |
@@ -39,6 +39,7 @@ Coleção de 35 jogos de festa para 1 a 8 pessoas, no mesmo celular ou tablet, e
 | Cuia, Bode, Rede | A voz diz uma coisa e a carta mostra outra. Quando bater, bata! | 2 a 8 |
 | Corrida da Roça | Toque sem parar para correr. E segure o dedo quando mandarem parar. | 2 a 8 |
 | Siga o Batuque | Repita a sequência e acrescente um toque. A roda só cresce. | 1 a 8 |
+| Bingo | O mestre sorteia e canta a pedra, de 1 a 75. Cartela de 15 ou 24 números, cada um no seu celular. | 1 a 16, cada um no seu celular |
 
 ## Caso da Vez: o servidor
 
@@ -64,7 +65,8 @@ Arquivos:
 - `servidor/juiz.js`: lê a teoria e diz o que está provado. Funciona sozinho; com `GROQ_API_KEY` no Render, a central entende respostas escritas de outro jeito e responde melhor
 - `servidor/contas.js` e `contas/`: as contas ficam numa Neon Function, com a lógica toda em `contas/banco.sql`. Guardam o nome, a senha e os casos já encerrados, para o cadeado não deixar ninguém repetir um caso que já sabe o fim
 - `servidor/sala.js`: regras da sala. Só o que passa por `visao()` chega ao jogador. `previa()` devolve a chamada do caso (abertura, áudio e números) para quem ainda está escolhendo
-- `online.js`: a tela do jogo
+- `online.js`: a tela do Caso da Vez
+- `bingo.js` e `servidor/bingo.js`: o bingo online, com salas no mesmo servidor
 - `qr.js`: gerador de QR Code em JavaScript puro (modo byte, correção M, versões 1 a 9), sem biblioteca de fora. A sala mostra o QR do próprio convite; quem aponta a câmera cai no site já com o código e, se o aparelho já souber o nome, entra sem tocar em nada
 - `casos/`: imagens e áudios das provas
 - `ferramentas/marca.py`: desenha o ícone do app, o favicon e a imagem de preview (`og.png`)
