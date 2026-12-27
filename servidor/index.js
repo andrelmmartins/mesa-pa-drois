@@ -2,19 +2,22 @@
 import http from 'node:http';
 import { WebSocketServer } from 'ws';
 import { Sala, novoCodigo, limpaNome } from './sala.js';
+import { BingoSala } from './bingo.js';
 import { guarda, busca } from './contas.js';
 
-const PORTA = process.env.PORT || 8787, salas = new Map();
+const PORTA = process.env.PORT || 8787, salas = new Map(), bingos = new Map();
 const ORIGENS = (process.env.ORIGENS || '').split(',').filter(Boolean);
 const origemOk = o => !o || o === 'null' ? process.env.NODE_ENV !== 'production' : ORIGENS.includes(o) || /^https:\/\/(mesadaturma|mesa-pa-drois)[a-z0-9-]*\.vercel\.app$/.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
 
-const http1 = http.createServer((q, r) => { r.writeHead(q.url === '/' || q.url.startsWith('/saude') ? 200 : 404, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' }); r.end(JSON.stringify({ ok: true, salas: salas.size })) });
+const http1 = http.createServer((q, r) => { r.writeHead(q.url === '/' || q.url.startsWith('/saude') ? 200 : 404, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' }); r.end(JSON.stringify({ ok: true, salas: salas.size, bingos: bingos.size })) });
 const wss = new WebSocketServer({ server: http1, maxPayload: 16384, verifyClient: ({ origin }) => origemOk(origin) });
 
 const manda = (ws, o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 // partidas longas vão para a conta de quem joga, no máximo a cada 8 s
 const salva = s => { if (s.fase !== 'dossie' || s.agendada) return; s.agendada = setTimeout(() => { s.agendada = null; const ws = [...wss.clients].find(w => w.sala === s && w.chave); if (ws) guarda(s.codigo, s.tira(), ws.chave) }, 8000); s.agendada.unref() };
 const atualiza = s => { salva(s); wss.clients.forEach(ws => { if (ws.sala === s && ws.g) manda(ws, s.visao(ws.g)) }) };
+const atualizaBingo = s => wss.clients.forEach(ws => { if (ws.bingo === s && ws.g) manda(ws, s.visao(ws.g)) });
+const codigoLivre = c => !salas.has(c) && !bingos.has(c);
 
 wss.on('connection', ws => {
   ws.viva = true; ws.fichas = 30; ws.on('pong', () => { ws.viva = true }); ws.on('error', () => {});
@@ -23,13 +26,30 @@ wss.on('connection', ws => {
     let m; try { m = JSON.parse(dado) } catch { return } if (!m || typeof m !== 'object') return;
     try {
       if (m.t === 'oi') return manda(ws, { t: 'oi' });
-      if (m.t === 'criar' || m.t === 'entrar') {
-        const uid = String(m.uid || ''), nome = limpaNome(m.nome) || (m.telao ? 'Telão' : ''); if (!/^[\w-]{16,64}$/.test(uid)) throw new Error('Recarregue a página e tente de novo.'); if (!nome) throw new Error('Escreva o seu nome.');
+      if (m.t === 'bingo-criar' || m.t === 'bingo-entrar') {
+        const uid = String(m.uid || ''), nome = limpaNome(m.nome); if (!/^[\w-]{16,64}$/.test(uid)) throw new Error('Recarregue a página e tente de novo.'); if (!nome) throw new Error('Escreva o seu nome.');
         let s;
-        if (m.t === 'criar') { if (salas.size >= 400) throw new Error('O servidor está cheio. Tente daqui a pouco.'); const c = novoCodigo(c => salas.has(c)); s = new Sala(c); salas.set(c, s) }
+        if (m.t === 'bingo-criar') { if (bingos.size >= 400) throw new Error('O servidor está cheio. Tente daqui a pouco.'); const c = novoCodigo(c => !codigoLivre(c)); s = new BingoSala(c); bingos.set(c, s) }
+        else { const cod = String(m.sala || '').toUpperCase().trim(); s = bingos.get(cod); if (!s) { manda(ws, { t: 'semsala' }); throw new Error('Não achei essa sala de bingo. Confira o código.') } }
+        const g = s.entra(uid, nome); wss.clients.forEach(o => { if (o !== ws && o.bingo === s && o.g === g) { o.g = null; o.bingo = null; o.close(4001, 'Aberto em outro lugar') } });
+        ws.sala = null; ws.bingo = s; ws.g = g; s.usada = Date.now(); return atualizaBingo(s);
+      }
+      if (ws.bingo && ws.g && String(m.t || '').startsWith('bingo-')) {
+        const s = ws.bingo, g = ws.g; s.usada = Date.now();
+        if (m.t === 'bingo-config') s.config(g, m); else if (m.t === 'bingo-prepara') s.prepara(g); else if (m.t === 'bingo-troca') s.troca(g, m.i); else if (m.t === 'bingo-mais') s.mais(g); else if (m.t === 'bingo-tira') s.tira(g, m.i);
+        else if (m.t === 'bingo-comeca') s.comeca(g); else if (m.t === 'bingo-sorteia') { const n = s.sorteia(g); atualizaBingo(s); if (n) wss.clients.forEach(o => { if (o.bingo === s) manda(o, { t: 'bingo-canto', n, nums: s.nums }) }); return }
+        else if (m.t === 'bingo-marca') s.marca(g, m.i, m.n);
+        else if (m.t === 'bingo-volta') s.volta(g); else if (m.t === 'bingo-sair') { s.sai(g); ws.g = ws.bingo = null; if (!s.gente.length) bingos.delete(s.codigo); else atualizaBingo(s); return }
+        else return;
+        return atualizaBingo(s);
+      }
+      if (m.t === 'criar' || m.t === 'entrar') {
+        const uid = String(m.uid || ''), nome = limpaNome(m.nome) || (m.telao ? 'Telão' : '' ); if (!/^[\w-]{16,64}$/.test(uid)) throw new Error('Recarregue a página e tente de novo.'); if (!nome) throw new Error('Escreva o seu nome.');
+        let s;
+        if (m.t === 'criar') { if (salas.size >= 400) throw new Error('O servidor está cheio. Tente daqui a pouco.'); const c = novoCodigo(c => !codigoLivre(c)); s = new Sala(c); salas.set(c, s) }
         else { const cod = String(m.sala || '').toUpperCase().trim(); s = salas.get(cod); if (!s && /^[A-Z]{4}$/.test(cod) && typeof m.chave === 'string') { const x = await busca(cod, m.chave); if (x && !salas.has(cod)) salas.set(cod, Sala.de(x)); s = salas.get(cod) } if (!s) { manda(ws, { t: 'semsala' }); throw new Error('Não achei essa sala. Confira o código.') } if (!['sala', 'dossie'].includes(s.fase) && !s.acha(uid) && !m.telao) throw new Error('A investigação já começou. Peça para o mestre voltar à sala.') }
         const g = s.entra(uid, nome, m.telao && m.t !== 'criar'); wss.clients.forEach(o => { if (o !== ws && o.sala === s && o.g === g) { o.g = null; o.close(4001, 'Aberto em outro lugar') } });
-        if (typeof m.chave === 'string' && m.chave.length < 100) ws.chave = m.chave; if (m.feitos && typeof m.feitos === 'object') g.feitos = Object.fromEntries(Object.entries(m.feitos).filter(([k, v]) => /^[a-z0-9-]{2,30}$/.test(k) && ['andamento', 'resolvido', 'revelado'].includes(v)).slice(0, 60)); if (s.mestre === null && !g.telao) s.mestre = g.id; ws.sala = s; ws.g = g; s.usada = Date.now(); return atualiza(s);
+        if (typeof m.chave === 'string' && m.chave.length < 100) ws.chave = m.chave; if (m.feitos && typeof m.feitos === 'object') g.feitos = Object.fromEntries(Object.entries(m.feitos).filter(([k, v]) => /^[a-z0-9-]{2,30}$/.test(k) && ['andamento', 'resolvido', 'revelado'].includes(v)).slice(0, 60)); if (s.mestre === null && !g.telao) s.mestre = g.id; ws.bingo = null; ws.sala = s; ws.g = g; s.usada = Date.now(); return atualiza(s);
       }
       const { sala: s, g } = ws; if (!s || !g) return; s.usada = Date.now();
       if (m.t === 'config') s.config(g, m); else if (m.t === 'comecar') s.comeca(g); else if (m.t === 'ato') s.proximoAto(g); else if (m.t === 'mostrar') s.mostra(g, m.id); else if (m.t === 'nota') s.nota(g, m.txt);
@@ -42,6 +62,11 @@ wss.on('connection', ws => {
     } catch (e) { manda(ws, { t: 'erro', msg: e.message }) }
   });
   ws.on('close', () => {
+    if (ws.bingo && ws.g) {
+      const s = ws.bingo, g = ws.g; g.on = false; atualizaBingo(s);
+      setTimeout(() => { if (!g.on && s.mestre === g.id) { s.passaMestre(); atualizaBingo(s) } if (!g.on && s.fase === 'sala') { s.sai(g); atualizaBingo(s); if (!s.gente.length) bingos.delete(s.codigo) } }, 45000).unref();
+      return;
+    }
     const { sala: s, g } = ws; if (!s || !g) return; g.on = false; atualiza(s);
     // o comando só passa adiante se a pessoa não voltar em 45 segundos
     setTimeout(() => { if (!g.on && s.mestre === g.id) { s.passaMestre(); atualiza(s) } if (!g.on && s.fase === 'sala') { s.sai(g); atualiza(s) } }, 45000).unref();
@@ -51,4 +76,5 @@ setInterval(() => wss.clients.forEach(ws => { ws.fichas = Math.min(30, ws.fichas
 setInterval(() => wss.clients.forEach(ws => { if (!ws.viva) return ws.terminate(); ws.viva = false; ws.ping() }), 25000).unref();
 setInterval(() => salas.forEach(s => { if (s.fase === 'dossie' && !s.d.fim && s.gente.some(g => g.on)) { s.d.minutos++; salva(s) } }), 6e4).unref();
 setInterval(() => salas.forEach((s, c) => { const parada = Date.now() - s.usada; if (parada > 4 * 36e5 || parada > 40 * 6e4 && !s.gente.some(g => g.on)) salas.delete(c) }), 6e4).unref();
+setInterval(() => bingos.forEach((s, c) => { const parada = Date.now() - s.usada; if (parada > 4 * 36e5 || parada > 40 * 6e4 && !s.gente.some(g => g.on)) bingos.delete(c) }), 6e4).unref();
 http1.listen(PORTA, () => console.log('Caso da Vez na porta', PORTA));
