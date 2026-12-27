@@ -28,7 +28,8 @@
   };
   const ico = a => `<svg viewBox="0 0 48 48" class="k-ico" aria-hidden="true">${ICO[a]}</svg>`;
   const FOTOS_JPG = new Set(["maresia-camara","maresia-terraco","maresia-terno","maresia-lixo","maresia-caixa","maresia-cozinha","maresia-video1","maresia-video2","maresia-video3","brinde-copos","brinde-foto","brinde-camera","sanfona-vitrine","sanfona-botao","sanfona-camera1","sanfona-camera2","nina-show","nina-camera1","nina-camera2","corrida-objetos","corrida-oficina","corrida-guincho","apagao-sala","apagao-escada","apagao-helena","apagao-xadrez","botija-botas","botija-pote","botija-armario","botija-posto","botija-punhal","botija-cafe"]);
-  const fotoSrc = nome => `casos/${nome}.${FOTOS_JPG.has(nome) ? 'jpg' : 'webp'}`;
+  const FOTOS_SVG = new Set(["apagao-jornal","brinde-jornal","sanfona-jornal1","sanfona-jornal2","nina-jornal","corrida-jornal","maresia-jornal"]);
+  const fotoSrc = nome => `casos/${nome}.${FOTOS_SVG.has(nome) ? 'svg' : FOTOS_JPG.has(nome) ? 'jpg' : 'webp'}`;
   const T = telaJogo({
     id: 'caso', nome: 'Caso da Vez', cor: '#d9a066',
     regras: ['Cada pessoa entra com o <b>próprio celular</b> na mesma sala, pelo código.', 'Cada uma recebe um <b>cargo</b> e só vê as provas dele: o celular da vítima, os laudos, as câmeras, os jornais...', '<b>Contem o que acharam.</b> Em cada ato, cada pessoa pode pôr duas provas na mesa para todo mundo ver.', 'São dois atos. O segundo traz provas novas.', 'No fim, todos acusam: <b>quem foi, como e por quê</b>. Vale a resposta mais votada.', 'No modo Infiltrado, uma pessoa sabe a verdade e tenta enganar o grupo.'],
