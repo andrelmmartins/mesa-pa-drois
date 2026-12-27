@@ -27,6 +27,8 @@
     arquivo: '<path d="M3 9h16l5 6h21v27H3z"/><path d="M9 22h30v4H9z" class="v"/>'
   };
   const ico = a => `<svg viewBox="0 0 48 48" class="k-ico" aria-hidden="true">${ICO[a]}</svg>`;
+  const FOTOS_JPG = new Set(["brinde-copos","brinde-foto","brinde-camera","sanfona-vitrine","sanfona-botao","sanfona-camera1","sanfona-camera2","nina-show","nina-camera1","nina-camera2","corrida-objetos","corrida-oficina","corrida-guincho","apagao-sala","apagao-escada","apagao-helena","apagao-xadrez","botija-botas","botija-pote","botija-armario","botija-posto","botija-punhal","botija-cafe"]);
+  const fotoSrc = nome => `casos/${nome}.${FOTOS_JPG.has(nome) ? 'jpg' : 'webp'}`;
   const T = telaJogo({
     id: 'caso', nome: 'Caso da Vez', cor: '#d9a066',
     regras: ['Cada pessoa entra com o <b>próprio celular</b> na mesma sala, pelo código.', 'Cada uma recebe um <b>cargo</b> e só vê as provas dele: o celular da vítima, os laudos, as câmeras, os jornais...', '<b>Contem o que acharam.</b> Em cada ato, cada pessoa pode pôr duas provas na mesa para todo mundo ver.', 'São dois atos. O segundo traz provas novas.', 'No fim, todos acusam: <b>quem foi, como e por quê</b>. Vale a resposta mais votada.', 'No modo Infiltrado, uma pessoa sabe a verdade e tenta enganar o grupo.'],
@@ -134,7 +136,7 @@
 
   // ---------- pintura
   const bota = (el, html) => { if (el._h !== html) { const t = el.scrollTop; el.innerHTML = el._h = html; el.scrollTop = t } };
-  const cartao = (p, i, extra = '') => `<button class="k-prova ${p.tipo}${extra}" data-p="${p.id}" style="--r:${[-1.4, .9, -.6, 1.5][i % 4]}deg"><span class="k-foto">${p.tipo === 'img' ? `<img src="casos/${p.img}.webp" alt="" loading="lazy" width="960" height="720">` : p.tipo === 'audio' ? ondas(p.id) : p.tipo === 'chat' ? `<i class="ba">${esc(p.msgs[0][1])}</i><i class="bb">${esc(p.msgs[1][1])}</i>` : `<em>${esc(p.txt)}</em>`}</span><b>${esc(p.tit)}</b><small>${ico(p.area)}${esc(p.areaNome)}</small></button>`;
+  const cartao = (p, i, extra = '') => `<button class="k-prova ${p.tipo}${extra}" data-p="${p.id}" style="--r:${[-1.4, .9, -.6, 1.5][i % 4]}deg"><span class="k-foto">${p.tipo === 'img' ? `<img src="${fotoSrc(p.img)}" alt="" loading="lazy" width="960" height="720">` : p.tipo === 'audio' ? ondas(p.id) : p.tipo === 'chat' ? `<i class="ba">${esc(p.msgs[0][1])}</i><i class="bb">${esc(p.msgs[1][1])}</i>` : `<em>${esc(p.txt)}</em>`}</span><b>${esc(p.tit)}</b><small>${ico(p.area)}${esc(p.areaNome)}</small></button>`;
   const ondas = s => { let h = 7; for (const c of s) h = h * 31 + c.charCodeAt() >>> 0; return `<svg class="k-ondas" viewBox="0 0 120 40" preserveAspectRatio="xMinYMid" aria-hidden="true">${Array.from({ length: 24 }, (_, i) => { h = h * 1103515245 + 12345 >>> 0; const a = 5 + (h >>> 16) % 30; return `<rect x="${i * 5}" y="${20 - a / 2}" width="3" height="${a}" rx="1.5"/>` }).join('')}</svg>` };
   function pinta() {
     if (!E) return; const { eu, fase } = E, corpo = $('k-corpo'), k = fase + aba; if (k !== chave) { corpo._h = null; corpo.scrollTop = 0; chave = k; reinicia(corpo, 'entra') }
@@ -223,7 +225,7 @@
       : aba === 'central' || !E.eu.mestre ? '' : '<button class="b claro k-largo" data-do="revelar">Desistir e ver a verdade</button>');
     if (aba === 'central') central(); else { $('caso').classList.remove('central'); document.getElementById('k-fala')?.remove() }
   }
-  const capa = x => x.t === 'fechado' ? `<span class="k-foto fechada">${ico2('fechado')}</span>` : x.t === 'foto' && x.img ? `<span class="k-foto"><img src="casos/${x.img}.webp" alt="" loading="lazy" width="960" height="720"></span>` : `<span class="k-foto ${x.t}">${x.t === 'audio' ? ondas(x.id) : `<em>${esc(x.ini || '')}</em>`}</span>`;
+  const capa = x => x.t === 'fechado' ? `<span class="k-foto fechada">${ico2('fechado')}</span>` : x.t === 'foto' && x.img ? `<span class="k-foto"><img src="${fotoSrc(x.img)}" alt="" loading="lazy" width="960" height="720"></span>` : `<span class="k-foto ${x.t}">${x.t === 'audio' ? ondas(x.id) : `<em>${esc(x.ini || '')}</em>`}</span>`;
   const carta2 = (x, i) => `<button class="k-prova ${x.t}${vistas.has(x.id) || !meuD(x) ? '' : ' nova'}${meuD(x) ? '' : ' alheia'}" data-un="${x.id}" style="--r:${[-1.3, .8, -.6, 1.4][i % 4]}deg">${capa(x)}<b>${esc(x.tit)}</b><small>${ico2(x.t)}${x.t === 'fechado' ? 'com outra pessoa' : x.papel ? esc(x.papel) : x.t === 'audio' ? 'áudio' : x.t === 'chat' ? 'conversa' : x.t === 'foto' ? 'foto' : 'documento'}</small>${selo(x)}</button>`;
   function envelopes() {
     const d = D();
@@ -263,7 +265,7 @@
     <h2>${f.como === 'resolvido' ? 'Vocês fecharam o caso!' : 'A verdade, enfim'}</h2>
     <p class="k-pontos">${f.como === 'resolvido' ? `<b class="k-estrela">${est(f.estrelas)}</b><br>` : ''}${plural(f.minutos, 'minuto', 'minutos')} de investigação</p>
     <ul class="k-verd">${f.certos.map((c, i) => `<li class="${d.perguntas[i].ok ? 'sim' : 'nao'}"><small>${esc(d.perguntas[i].txt)}</small><b>${esc(c)}</b></li>`).join('')}</ul>
-    ${f.img ? `<div class="k-img" style="margin-top:16px"><img src="casos/${f.img}.webp" alt="" width="960" height="720"></div>` : ''}
+    ${f.img ? `<div class="k-img" style="margin-top:16px"><img src="${fotoSrc(f.img)}" alt="" width="960" height="720"></div>` : ''}
     ${f.som ? player(f.som[0], f.som[1]) + lerTxt(f.som[2]) : ''}
     <p class="k-hist">${esc(f.txt)}</p><button class="k-sair" data-do="sair">Sair da sala</button></div>`;
   }
@@ -292,7 +294,7 @@
     const p = [...E.provas, ...E.mesa].find(x => x.id === id); if (!p) return; vistas.add(id); som.carta();
     const minha = E.provas.some(x => x.id === id), na = E.mesa.some(x => x.id === id), txt = t => esc(t).replace(/\n/g, '<br>');
     abreVisor(`<p class="k-de">${ico(p.area)}${esc(p.areaNome)}</p><h2>${esc(p.tit)}</h2>${{
-      img: () => `<div class="k-img"><img src="casos/${p.img}.webp" alt="${esc(p.tit)}" width="960" height="720"></div><p class="k-obs">${txt(p.txt)}</p>`,
+      img: () => `<div class="k-img"><img src="${fotoSrc(p.img)}" alt="${esc(p.tit)}" width="960" height="720"></div><p class="k-obs">${txt(p.txt)}</p>`,
       texto: () => `<div class="k-doc"><p>${txt(p.txt)}</p></div>`,
       audio: () => `${player(p.audio, p.quem)}${lerTxt(p.fala)}<p class="k-obs">${txt(p.txt)}</p>`,
       chat: () => `<div class="k-cel"><header>${esc(p.contato)}</header>${p.msgs.map(([d, t, h, a]) => `<div class="k-msg${d === 'Eu' ? ' eu' : ''}">${d === 'Eu' || p.contato.startsWith(d) ? '' : `<b>${esc(d)}</b>`}${a ? player(a, 'Áudio') + lerTxt(t) : `<p>${esc(t)}</p>`}<small>${esc(h)}</small></div>`).join('')}</div>`
@@ -311,9 +313,9 @@
     const mostrar = E.d?.modo === 'dividido' && u.dono === E.eu.id && !u.aberto ? `<button class="b k-largo" data-mostra="${u.id}">Mostrar isto para a turma</button>` : '';
     const corpo = {
       doc: () => `<div class="k-doc k-papel ${u.papelCls || ''}">${u.html}</div>`,
-      foto: () => `<div class="k-img"><img src="casos/${u.img}.webp" alt="${esc(u.tit)}" width="960" height="720"></div>${u.txt ? `<p class="k-obs">${txtl(u.txt)}</p>` : ''}`,
+      foto: () => `<div class="k-img"><img src="${fotoSrc(u.img)}" alt="${esc(u.tit)}" width="960" height="720"></div>${u.txt ? `<p class="k-obs">${txtl(u.txt)}</p>` : ''}`,
       audio: () => `${player(u.audio, u.quem)}${lerTxt(u.fala)}${u.txt ? `<p class="k-obs">${txtl(u.txt)}</p>` : ''}`,
-      chat: () => `<div class="k-cel"><header>${esc(u.com)}</header>${u.linhas.map(l => l.dia ? `<div class="k-dia">${esc(l.dia)}</div>` : `<div class="k-msg${l.eu ? ' eu' : ''}">${l.quem ? `<b>${esc(l.quem)}</b>` : ''}${l.audio ? player(l.audio, l.quem || 'Áudio') + lerTxt(l.txt) : l.img ? `<div class="k-img"><img src="casos/${l.img}.webp" alt="" loading="lazy" width="960" height="720"></div>${l.txt ? `<p>${esc(l.txt)}</p>` : ''}` : `<p>${esc(l.txt)}</p>`}<small>${esc(l.hora || '')}</small></div>`).join('')}</div>`,
+      chat: () => `<div class="k-cel"><header>${esc(u.com)}</header>${u.linhas.map(l => l.dia ? `<div class="k-dia">${esc(l.dia)}</div>` : `<div class="k-msg${l.eu ? ' eu' : ''}">${l.quem ? `<b>${esc(l.quem)}</b>` : ''}${l.audio ? player(l.audio, l.quem || 'Áudio') + lerTxt(l.txt) : l.img ? `<div class="k-img"><img src="${fotoSrc(l.img)}" alt="" loading="lazy" width="960" height="720"></div>${l.txt ? `<p>${esc(l.txt)}</p>` : ''}` : `<p>${esc(l.txt)}</p>`}<small>${esc(l.hora || '')}</small></div>`).join('')}</div>`,
       app: () => `<div class="k-app">${u.itens.map(x => `<button class="k-linha" data-abre="${x.id}">${ico2(x.t)}<span><b>${esc(x.tit)}</b><em>${esc(x.ini)}</em></span>${x.quando ? `<small>${esc(x.quando)}</small>` : ''}</button>`).join('')}</div>`
     }[u.t];
     abreVisor(`${voltaPara && voltaPara !== u.id ? '<button class="k-volta" data-volta>‹ Voltar</button>' : ''}<p class="k-de">${ico2(u.t)}${esc(u.papel || u.nome || u.com || '')}</p><h2>${esc(u.tit || u.nome)}</h2>${corpo ? corpo() : ''}${mostrar}`, 'v-' + u.t);
