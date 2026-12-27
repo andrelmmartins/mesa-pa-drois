@@ -222,8 +222,11 @@
       : [['dossie', 'Dossiê'], ...(d.aparelhos.length ? [['celular', d.aparelhos.length > 1 ? 'Aparelhos' : 'Celular']] : []), ['central', 'Central', d.pensando ? 0 : 0], ['quadro', 'Quadro', feitas]];
     bota($('k-abas'), itens.map(([a, t, n]) => `<button data-a="${a}" class="${a === aba ? 'on' : ''}" ${a === aba ? 'aria-current="true"' : ''}>${t}${n ? `<i>${n}</i>` : ''}</button>`).join(''));
     bota(corpo, { dossie: envelopes, celular: aparelhos, central: () => '', quadro, fim: fimDossie }[aba]());
-    $('k-nota').hidden = true; bota($('k-manda'), d.fim ? (E.eu.mestre ? '<button class="b" data-do="voltar">Escolher outro caso</button>' : '<button class="b claro" data-do="sair">Sair da sala</button>')
-      : aba === 'central' || !E.eu.mestre ? '' : '<button class="b claro k-largo" data-do="revelar">Desistir e ver a verdade</button>');
+    $('k-nota').hidden = true;
+    const acaoCaso = d.fim
+      ? (E.eu.mestre ? '<button class="b" data-do="voltar">Escolher outro caso</button>' : '')
+      : aba === 'central' || !E.eu.mestre ? '' : '<button class="b claro k-largo" data-do="revelar">Desistir e ver a verdade</button>';
+    bota($('k-manda'), acaoCaso + '<button class="b claro k-largo" data-do="sair">Cancelar e sair da sala</button>');
     if (aba === 'central') central(); else { $('caso').classList.remove('central'); document.getElementById('k-fala')?.remove() }
   }
   const capa = x => x.t === 'fechado' ? `<span class="k-foto fechada">${ico2('fechado')}</span>` : x.t === 'foto' && x.img ? `<span class="k-foto"><img src="${fotoSrc(x.img)}" alt="" loading="lazy" width="960" height="720"></span>` : `<span class="k-foto ${x.t}">${x.t === 'audio' ? ondas(x.id) : `<em>${esc(x.ini || '')}</em>`}</span>`;
