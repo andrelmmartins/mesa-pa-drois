@@ -224,7 +224,7 @@
     if (aba === 'central') central(); else { $('caso').classList.remove('central'); document.getElementById('k-fala')?.remove() }
   }
   const capa = x => x.t === 'fechado' ? `<span class="k-foto fechada">${ico2('fechado')}</span>` : x.t === 'foto' && x.img ? `<span class="k-foto"><img src="casos/${x.img}.webp" alt="" loading="lazy" width="960" height="720"></span>` : `<span class="k-foto ${x.t}">${x.t === 'audio' ? ondas(x.id) : `<em>${esc(x.ini || '')}</em>`}</span>`;
-  const carta2 = (x, i) => `<button class="k-prova ${x.t}${vistas.has(x.id) || !meuD(x) ? '' : ' nova'}${meuD(x) ? '' : ' alheia'}" data-i="${x.id}" style="--r:${[-1.3, .8, -.6, 1.4][i % 4]}deg">${capa(x)}<b>${esc(x.tit)}</b><small>${ico2(x.t)}${x.t === 'fechado' ? 'com outra pessoa' : x.papel ? esc(x.papel) : x.t === 'audio' ? 'áudio' : x.t === 'chat' ? 'conversa' : x.t === 'foto' ? 'foto' : 'documento'}</small>${selo(x)}</button>`;
+  const carta2 = (x, i) => `<button class="k-prova ${x.t}${vistas.has(x.id) || !meuD(x) ? '' : ' nova'}${meuD(x) ? '' : ' alheia'}" data-un="${x.id}" style="--r:${[-1.3, .8, -.6, 1.4][i % 4]}deg">${capa(x)}<b>${esc(x.tit)}</b><small>${ico2(x.t)}${x.t === 'fechado' ? 'com outra pessoa' : x.papel ? esc(x.papel) : x.t === 'audio' ? 'áudio' : x.t === 'chat' ? 'conversa' : x.t === 'foto' ? 'foto' : 'documento'}</small>${selo(x)}</button>`;
   function envelopes() {
     const d = D();
     return `<button class="k-abre" data-do="abertura"><b>O caso</b><span>Ler e ouvir de novo</span></button>` + d.envelopes.map(e => e.trava
@@ -234,7 +234,7 @@
   function aparelhos() {
     return D().aparelhos.map(a => a.trava
       ? `<div class="k-cel-tela ${a.fundo}"><div class="k-lock"><b>${esc(a.nome)}</b><form data-trava="${a.id}"><label for="t-${a.id}">${esc(a.trava.perg)}</label><div><input id="t-${a.id}" ${a.trava.num ? `inputmode="numeric" maxlength="${a.trava.num}"` : 'maxlength="30"'} autocomplete="off"><button class="b">Abrir</button></div>${a.trava.erros ? `<p class="k-erro">${plural(a.trava.erros, 'tentativa errada', 'tentativas erradas')}${a.trava.dica ? '. ' + esc(a.trava.dica) : ''}</p>` : ''}</form></div></div>`
-      : `<div class="k-cel-tela ${a.fundo} aberto"><div class="k-hora"><b>${esc(a.hora)}</b><span>${esc(a.data)}</span></div><div class="k-apps">${a.apps.map(p => `<button data-i="${p.id}" class="${meuD(p) ? '' : 'alheia'}"><i class="${p.tipo}">${icoApp(p.tipo)}</i><span>${esc(p.nome)}</span>${p.n ? `<em>${p.n}</em>` : ''}${selo(p)}</button>`).join('')}</div><p class="k-nome-cel">${esc(a.nome)}</p></div>`).join('');
+      : `<div class="k-cel-tela ${a.fundo} aberto"><div class="k-hora"><b>${esc(a.hora)}</b><span>${esc(a.data)}</span></div><div class="k-apps">${a.apps.map(p => `<button data-un="${p.id}" class="${meuD(p) ? '' : 'alheia'}"><i class="${p.tipo}">${icoApp(p.tipo)}</i><span>${esc(p.nome)}</span>${p.n ? `<em>${p.n}</em>` : ''}${selo(p)}</button>`).join('')}</div><p class="k-nome-cel">${esc(a.nome)}</p></div>`).join('');
   }
   // ícones dos aplicativos, desenhados: nada de emoji
   const APPD = {
@@ -300,7 +300,7 @@
   }
   let voltaPara = '';
   function abreUnidade(id) {
-    const d = D(), u = [...d.envelopes.flatMap(e => e.itens || []), ...d.aparelhos.flatMap(a => a.apps || [])].find(x => x.id === id);
+    if (!E.d) return; const d = D(), u = [...d.envelopes.flatMap(e => e.itens || []), ...d.aparelhos.flatMap(a => a.apps || [])].find(x => x.id === id);
     if (u?.t === 'fechado') return recado(`Essa parte está com ${nomeDe(u.dono)}. Peça para mostrar.`);
     if (u && !meuD(u)) return recado(`Quem cuida disso é ${nomeDe(u.dono)}. Peça para mostrar na mesa.`);
     vistas.add(id); som.carta(); abriu = id; abreVisor('<p class="k-de">Abrindo...</p>', 'v-' + (u?.t || 'doc')); manda({ t: 'ler', id });
@@ -355,8 +355,12 @@
   // ---------- toques
   T.mesa.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !E) return; const d = b.dataset;
+    try { toqueNaMesa(d) } catch (x) { console.error(x); diz('Deu um problema aqui. Tente de novo.') }
+  });
+  function toqueNaMesa(d) {
+    if (d.v) { if (!voto.muda) voto = { ...(E.voto || {}), ...voto, muda: true }; voto[d.v] = +d.i; som.tecla(); return pinta() }
     if (d.p) return abreProva(d.p);
-    if (d.i) return abreUnidade(d.i);
+    if (d.un) return abreUnidade(d.un);
     if (d.a) { aba = d.a; som.tecla(); return pinta() }
     if (d.c) { som.tecla(); return manda({ t: 'config', caso: d.c }) }
     if (d.pv) { som.carta(); pedida = d.pv; abreVisor('<p class="k-de">Abrindo a pasta...</p>', 'v-previa'); return manda({ t: 'previa', caso: d.pv }) }
@@ -364,7 +368,6 @@
     if (d.x) { som.tecla(); return manda({ t: 'config', acesso: d.x }) }
     if (d.g) { const x = g(+d.g); return recado(`${x.nome}: ${x.areas.length ? x.areas.map(a => E.areas[a]).join(' e ') : 'sem provas próprias'}${x.on ? '' : ' (fora do ar)'}`) }
     if (d.s) { const k = +d.s, r = riscos(); gravar('riscos-' + E.sala + (E.caso?.id || E.d.caso), r.includes(k) ? r.filter(x => x !== k) : [...r, k]); som.risco?.(); return pinta() }
-    if (d.v) { if (!voto.muda) voto = { ...(E.voto || {}), ...voto, muda: true }; voto[d.v] = +d.i; som.tecla(); return pinta() }
     ({
       qr: ampliaQR, comecar: () => manda({ t: 'comecar' }), repartir: () => manda({ t: 'repartir' }), voltar: () => manda({ t: 'voltar' }), abertura, convidar,
       ajuda: () => { som.tecla(); manda({ t: 'ajuda' }) },
@@ -374,7 +377,7 @@
       encerrar: () => { const f = E.gente.filter(x => !x.telao && x.on && !x.votou).length; f ? aviso('Revelar agora?', `<p>${f === 1 ? 'Uma pessoa ainda não acusou.' : `${f} pessoas ainda não acusaram.`}</p>`, [['Revelar', () => manda({ t: 'encerrar' })], ['Esperar']]) : manda({ t: 'encerrar' }) },
       sair: () => sai()
     })[d.do]?.();
-  });
+  }
   T.mesa.addEventListener('submit', e => {
     const f = e.target.closest('[data-trava]'); if (!f) return; e.preventDefault();
     const i = f.querySelector('input'), v = i.value.trim(); if (!v) return; i.blur(); som.tecla(); manda({ t: 'abrir', id: f.dataset.trava, resp: v });
