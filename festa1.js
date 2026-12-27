@@ -5,14 +5,23 @@
   const T = telaJogo({
     id: 'penetra', nome: 'Penetra na Festa', cor: '#ffcf5c',
     regras: ['Passem o aparelho. Cada um segura o cartão para ver sua palavra em segredo.', 'Os convidados têm a mesma palavra. O confuso tem uma parecida e não sabe disso. O penetra não tem palavra nenhuma e precisa fingir.', 'Cada um dá uma pista curta sobre a própria palavra, na ordem da tela.', 'Conversem e votem em quem parece estranho. Quem sair mostra o papel.', 'O penetra, ao ser pego, pode tentar adivinhar a palavra dos convidados. Se acertar, ele ganha.', 'Os convidados ganham se tirarem todos os estranhos. Os estranhos ganham se sobrarem em número igual ao dos convidados.', 'Vitória dos convidados vale 1 ponto para cada. Vitória dos estranhos vale 3.'],
-    prep: `<h2>Tem gente estranha na festa</h2><div class="turma"></div><p class="dica" id="pf-txt"></p><button class="b ir">Começar</button>`,
+    prep: `<h2>Tem gente estranha na festa</h2><div class="turma"></div><h3 class="pf-h">Quem se mistura na festa?</h3><div id="pf-quem" class="opcoes"><button data-v="sorte">Surpresa</button><button data-v="penetra">Com penetra</button><button data-v="confuso">Só confuso</button></div><p class="dica" id="pf-txt"></p><button class="b ir">Começar</button>`,
     mesa: `<div class="lista"></div><div class="palco"></div><p class="fala" aria-live="polite"></p><div class="bots"></div>`
   });
-  const G = turma(T.prep, 3, 8, n => { $('pf-txt').textContent = n < 5 ? 'Nesta festa há 1 estranho: um confuso ou um penetra.' : `Nesta festa há ${n < 7 ? '1 confuso' : '2 confusos'} e 1 penetra.` });
+  let quemTem = ler('pf-quem', 'sorte');
+  const elenco = n => quemTem === 'penetra' ? (n < 5 ? ['penetra'] : n < 7 ? ['confuso', 'penetra'] : ['confuso', 'confuso', 'penetra'])
+    : quemTem === 'confuso' ? (n < 5 ? ['confuso'] : n < 7 ? ['confuso', 'confuso'] : ['confuso', 'confuso', 'confuso'])
+    : (n < 5 ? [Math.random() < .5 ? 'confuso' : 'penetra'] : n < 7 ? ['confuso', 'penetra'] : ['confuso', 'confuso', 'penetra']);
+  const conta = l => { const c = l.filter(x => x === 'confuso').length, p = l.filter(x => x === 'penetra').length;
+    return [c ? plural(c, 'confuso', 'confusos') : '', p ? plural(p, 'penetra', 'penetras') : ''].filter(Boolean).join(' e ') };
+  const diz = n => { $('pf-txt').textContent = quemTem === 'sorte' && n < 5 ? 'Nesta festa há 1 estranho, e só ele sabe se é um confuso ou o penetra.'
+    : `Nesta festa há ${conta(elenco(n))}.${quemTem === 'confuso' ? ' Ninguém fica sem palavra.' : quemTem === 'penetra' ? ' O penetra não recebe palavra nenhuma.' : ''}` };
+  const G = turma(T.prep, 3, 8, diz);
+  opcoesSemSom('pf-quem', quemTem, v => { quemTem = v; gravar('pf-quem', v); diz(G.n) });
   const lista = T.q('.lista'), palco = T.q('.palco');
   T.prep.querySelector('.ir').onclick = () => { pts = Array(G.n).fill(0); T.abre(); rodada() };
   function rodada() {
-    const n = G.n, p = n < 5 ? [Math.random() < .65 ? 'confuso' : 'penetra'] : n < 7 ? ['confuso', 'penetra'] : ['confuso', 'confuso', 'penetra'];
+    const n = G.n, p = elenco(n);
     while (p.length < n) p.push('convidado'); papel = embaralha(p); par = embaralha(tira()); palavra = papel.map(x => x === 'convidado' ? par[0] : x === 'confuso' ? par[1] : ''); vivos = Array(n).fill(true); sel = null; entrega(0);
   }
   function entrega(i) {

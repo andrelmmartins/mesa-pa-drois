@@ -24,7 +24,7 @@ Coleção de 35 jogos de festa para 1 a 8 pessoas, no mesmo celular ou tablet, e
 | Dedo Ligeiro | Corrida de toques e reflexo. Um dedo, sem trapaça. | 2 |
 | Solta o Som | Reconheça a melodia com o mínimo de notas. | 2 a 8 |
 | Canta Aí | Saiu a palavra? Cante uma música que tenha ela. | 2 a 8 |
-| Penetra na Festa | Todo mundo recebeu a mesma palavra. Quase todo mundo. | 3 a 8 |
+| Penetra na Festa | Todo mundo recebeu a mesma palavra. Quase todo mundo. Dá para escolher se entra o penetra, o confuso ou se é surpresa. | 3 a 8 |
 | Exagerado | Suba o palpite sem passar da conta. Alguém vai duvidar. | 2 a 8 |
 | Batata Quente | Fale a palavra e passe adiante antes do estouro. | 2 a 8 |
 | Aponta! | No três, todos apontam para quem é a cara da frase. | 3 a 8 |

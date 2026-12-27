@@ -505,3 +505,5 @@ h1,h2,#caso h3,.k-casos b,.k-fim h2,.faixa h2{text-wrap:balance}
 .k-fichas b{display:block;font:800 clamp(.76rem,3.3vw,.95rem)/1.2 var(--f-tit);overflow-wrap:break-word}
 .k-fichas span{font-size:.72rem;opacity:.72}
 @media(prefers-reduced-motion:reduce){.k-previa:active{transform:none}}
+.pf-h{font:800 17px/1.1 var(--f-tit);margin:16px 0 8px}
+#pf-quem{margin-bottom:4px}
