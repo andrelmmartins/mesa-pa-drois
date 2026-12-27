@@ -2,7 +2,8 @@
 {
   const CX = 200, CY = 312, R = 144, FAIXA = 8, tira = baralho(EXTREMOS), jogo = $('c-jogo');
   const pt = (g, r) => { const a = g * Math.PI / 180; return [CX - Math.cos(a) * r, CY - Math.sin(a) * r] }; // 0° à esquerda, 180° à direita
-  let modo, fase, ang = 90, alvo, times, vez, guia, rodada, total, pontos, morte, espera;
+  let modo, fase, ang = 90, alvo, times, vez, guia, rodada, total, pontos, morte, espera, pts;
+  let G; // turma.js carrega depois deste arquivo, então o componente nasce na primeira abertura
 
   $('trilho').setAttribute('d', `M${pt(0, R)}A${R} ${R} 0 0 1 ${pt(180, R)}`);
   $('raios').innerHTML = [...Array(8)].map((_, i) => `<path d="M0 -29V-35" transform="rotate(${i * 45})"/>`).join('');
@@ -47,24 +48,27 @@
     $('c-bots').replaceChildren(...l.map(([t, f, c]) => { const b = document.createElement('button'); b.className = 'b' + (c ? ' claro' : ''); b.textContent = t; b.onclick = f; return b }));
   }
   function placar() {
-    const itens = modo === 'dupla' ? [[`Carta ${rodada} de ${total}`, 0], [`${pontos} pontos`, 1]] : times.map((t, i) => [`${t.nome} ${t.pontos}`, i === vez]);
+    const itens = modo === 'turma' ? [[`Carta ${rodada} de ${total}`, 0], [`${quem(guia)} dá a pista`, 1]]
+      : modo === 'dupla' ? [[`Carta ${rodada} de ${total}`, 0], [`${pontos} pontos`, 1]] : times.map((t, i) => [`${t.nome} ${t.pontos}`, i === vez]);
     $('c-placar').replaceChildren(...itens.map(([t, v]) => { const s = document.createElement('span'); s.textContent = t; if (v) s.className = 'vez'; return s }));
   }
   function carta() { const [a, b] = tira(); $('ex0').textContent = a; $('ex1').textContent = b; reinicia($('extremos'), 'vira'); som.carta() }
 
   function turno() {
     fase = 'passar'; fecha(); alvo = 20 + Math.random() * 140; moveSol(90); carta(); placar();
-    const g = modo === 'dupla' ? times[guia].nome : `alguém do time ${times[vez].nome}`;
-    msg(modo === 'dupla' ? `${g} dá a pista. ${times[1 - guia].nome}, não olhe a tela.` : `Agora ${g} dá a pista. Os outros não olham.`);
-    bots(['Trocar carta', carta, 1], ['Abrir o céu', () => {
+    const g = modo === 'turma' ? quem(guia) : modo === 'dupla' ? times[guia].nome : `alguém do time ${times[vez].nome}`;
+    msg(modo === 'turma' ? `${g} dá a pista desta carta. Os outros não olham a tela.`
+      : modo === 'dupla' ? `${g} dá a pista. ${times[1 - guia].nome}, não olhe a tela.` : `Agora ${g} dá a pista. Os outros não olham.`);
+    const olhar = () => {
       fase = 'olhar'; abre(true); telaAcesa();
       msg('Pense em algo que fique no 4, entre os dois lados da carta. Feche o céu e diga a pista.');
       bots(['Fechar o céu', () => {
         som.nuvem(); fecha(); fase = 'palpite';
-        msg(`${modo === 'dupla' ? times[1 - guia].nome : 'Time ' + times[vez].nome}: arraste o sol até onde a pista combina.`);
-        bots(['Confirmar', modo === 'dupla' ? () => revela() : lado]);
+        msg(`${modo === 'turma' ? 'Turma' : modo === 'dupla' ? times[1 - guia].nome : 'Time ' + times[vez].nome}: arraste o sol até onde a pista combina.`);
+        bots(['Confirmar', modo === 'times' ? lado : () => revela()]);
       }]);
-    }]);
+    };
+    bots(['Trocar carta', carta, 1], ['Abrir o céu', modo === 'turma' ? () => passe(guia, 'Só você vê onde o alvo está.', olhar, 'Sou eu, pode abrir') : olhar]);
   }
   function lado() {
     fase = 'lado'; som.tecla();
@@ -77,8 +81,17 @@
     setTimeout(() => {
       if (fase !== 'fim') return;
       som.pontos(p); jogo.classList.add(p > 2 ? 'radiante' : p ? 'x' : 'tonto'); if (p) estouro($('sol'), ['#f0568a', '#ff9d3c', '#fff']); vibra(p === 4 ? [60, 40, 60, 40, 120] : 40);
-      modo === 'dupla' ? fimDupla(p) : fimTimes(p, palpite);
+      modo === 'turma' ? fimTurma(p) : modo === 'dupla' ? fimDupla(p) : fimTimes(p, palpite);
     }, 950);
+  }
+  // na turma, quem dá a pista leva os pontos: boa pista rende
+  function fimTurma(p) {
+    pts[guia] += p;
+    msg(p === 4 ? `Na mosca! ${quem(guia)} leva 4 pontos.` : p ? `Perto! ${quem(guia)} leva ${p} pontos.` : `Longe. ${quem(guia)} não pontua desta vez.`);
+    bots([rodada >= total ? 'Ver o pódio' : 'Próxima carta', () => {
+      if (rodada < total) { rodada++; guia = (guia + 1) % G.n; return turno() }
+      podio({ fecha: prepara }, pts, n => plural(n, 'ponto', 'pontos'), partida);
+    }]);
   }
   function fimDupla(p) {
     const ganho = Math.min(p, 3); pontos += ganho; if (p === 4) total++; placar();
@@ -107,18 +120,21 @@
   function partida() {
     times = [0, 1].map(i => ({ nome: $('p' + i).value.trim() || $('lb' + i).textContent, pontos: modo === 'times' ? i : 0 }));
     vez = guia = 0; rodada = 1; total = 7; pontos = 0; morte = 0;
+    if (modo === 'turma') { pts = Array(G.n).fill(0); total = G.n <= 4 ? G.n * 2 : G.n; guia = Math.random() * G.n | 0 }
     $('c-prep').hidden = true; jogo.hidden = false; turno();
   }
-  function prepara() { fase = 'fora'; clearTimeout(espera); jogo.classList.remove('aberto', 'espia', 'fim', 'radiante', 'tonto'); $('alvo').innerHTML = ''; $('c-prep').hidden = false; jogo.hidden = true; opcoesSemSom('modo', modo || 'dupla', trocaModo) }
+  function prepara() { fase = 'fora'; clearTimeout(espera); jogo.classList.remove('aberto', 'espia', 'fim', 'radiante', 'tonto'); $('alvo').innerHTML = ''; $('c-prep').hidden = false; jogo.hidden = true; G ??= turma($('c-turma'), 3, 8); opcoesSemSom('modo', modo || 'dupla', trocaModo) }
   function trocaModo(v) {
-    modo = v; const d = v === 'dupla', eq = ler('times', ['Sol', 'Lua']);
-    $('modo-txt').textContent = d ? 'Os dois jogam juntos: 7 cartas para somar o máximo de pontos.' : 'Um time contra o outro. Ganha quem chegar a 10 pontos.';
+    modo = v; const d = v === 'dupla', t = v === 'turma', eq = ler('times', ['Sol', 'Lua']);
+    $('modo-txt').textContent = t ? 'Cada um dá a pista na sua vez e a turma arrasta o sol junto. Quem guia leva os pontos.'
+      : d ? 'Os dois jogam juntos: 7 cartas para somar o máximo de pontos.' : 'Um time contra o outro. Ganha quem chegar a 10 pontos.';
+    $('c-dois').hidden = t; $('c-turma').hidden = !t; if (t) G.refaz();
     [0, 1].forEach(i => { $('lb' + i).textContent = d ? `Jogador ${i + 1}` : `Time ${i + 1}`; $('p' + i).value = d ? nomes[i] : eq[i] });
   }
   [0, 1].forEach(i => { $('p' + i).onfocus = e => e.target.select(); $('p' + i).oninput = e => {
     if (modo === 'dupla') { nomes[i] = e.target.value; gravar('nomes', nomes) } else { const t = ler('times', ['Sol', 'Lua']); t[i] = e.target.value; gravar('times', t) }
   } });
   $('c-ir').onclick = partida;
-  document.querySelector('#ceu .regras').onclick = () => aviso('Como jogar', `<ol><li>Quem dá a pista abre o céu sozinho e vê onde está o alvo.</li><li>Depois fecha as nuvens e diz uma pista que fique naquele ponto entre os dois lados da carta. Não vale usar números nem as palavras da carta.</li><li>Os outros arrastam o sol até onde acham que a pista combina e confirmam.</li><li>O alvo vale 4 no centro, depois 3 e 2.</li>${modo === 'dupla' ? '<li>Em dupla, o centro vale 3 pontos e dá uma carta extra. São 7 cartas, trocando quem dá a pista.</li>' : '<li>O outro time diz se o alvo está à esquerda ou à direita do sol. Acertar vale 1 ponto, menos quando o centro foi atingido.</li><li>Quem joga primeiro começa com 0 e o outro time com 1. Fez 4 e ainda está atrás? Joga de novo. Ganha quem chegar a 10.</li>'}</ol>`, [['Entendi']]);
+  document.querySelector('#ceu .regras').onclick = () => aviso('Como jogar', `<ol><li>Quem dá a pista abre o céu sozinho e vê onde está o alvo.</li><li>Depois fecha as nuvens e diz uma pista que fique naquele ponto entre os dois lados da carta. Não vale usar números nem as palavras da carta.</li><li>Os outros arrastam o sol até onde acham que a pista combina e confirmam.</li><li>O alvo vale 4 no centro, depois 3 e 2.</li>${modo === 'turma' ? '<li>Na turma, cada um dá a pista na sua vez e leva os pontos do acerto: 4 no centro, depois 3 e 2. No fim sai o pódio.</li>' : modo === 'dupla' ? '<li>Em dupla, o centro vale 3 pontos e dá uma carta extra. São 7 cartas, trocando quem dá a pista.</li>' : '<li>O outro time diz se o alvo está à esquerda ou à direita do sol. Acertar vale 1 ponto, menos quando o centro foi atingido.</li><li>Quem joga primeiro começa com 0 e o outro time com 1. Fez 4 e ainda está atrás? Joga de novo. Ganha quem chegar a 10.</li>'}</ol>`, [['Entendi']]);
   document.addEventListener('tela', prepara);
 }

@@ -6,7 +6,7 @@ Coleção de 35 jogos de festa para 1 a 8 pessoas, no mesmo celular ou tablet, e
 | --- | --- | --- |
 | Caso da Vez | Investigação online: sete casos, de meia hora a duas horas e meia. | 1 a 8, cada um no seu celular |
 | Letra Quente | Diga a palavra, trave a letra e passe a vez em 10 segundos. | 2 a 8 |
-| Céu Aberto | Dê uma pista. Quem ouve arrasta o sol até o ponto secreto. | 2 a 8 |
+| Céu Aberto | Dê uma pista. Quem ouve arrasta o sol até o ponto secreto. Em dupla, dois times ou a turma toda. | 2 a 8 |
 | Escadinha | Vá de uma palavra a outra trocando uma letra por vez. | 1 a 2 |
 | Cochicho | Pista de uma palavra só. O tempo está correndo. | 2 a 8 |
 | Quem Sou Eu | Um personagem na sua testa. Descubra só com sim ou não. | 2 a 8 |

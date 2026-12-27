@@ -110,10 +110,11 @@
 
   <section id="c-prep" class="prep">
     <h2>Como vão jogar?</h2>
-    <div id="modo" class="opcoes"><button data-v="dupla">Em dupla</button><button data-v="times">Dois times</button></div>
+    <div id="modo" class="opcoes"><button data-v="dupla">Em dupla</button><button data-v="times">Dois times</button><button data-v="turma">A turma toda</button></div>
     <p id="modo-txt"></p>
-    <label for="p0" id="lb0"></label><input id="p0" maxlength="14" autocomplete="off">
-    <label for="p1" id="lb1"></label><input id="p1" maxlength="14" autocomplete="off">
+    <div id="c-dois"><label for="p0" id="lb0"></label><input id="p0" maxlength="14" autocomplete="off">
+    <label for="p1" id="lb1"></label><input id="p1" maxlength="14" autocomplete="off"></div>
+    <div id="c-turma" hidden><div class="turma"></div></div>
     <button id="c-ir" class="b">Começar</button>
   </section>
 
