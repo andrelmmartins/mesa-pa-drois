@@ -27,7 +27,7 @@
     arquivo: '<path d="M3 9h16l5 6h21v27H3z"/><path d="M9 22h30v4H9z" class="v"/>'
   };
   const ico = a => `<svg viewBox="0 0 48 48" class="k-ico" aria-hidden="true">${ICO[a]}</svg>`;
-  const FOTOS_JPG = new Set(["brinde-copos","brinde-foto","brinde-camera","sanfona-vitrine","sanfona-botao","sanfona-camera1","sanfona-camera2","nina-show","nina-camera1","nina-camera2","corrida-objetos","corrida-oficina","corrida-guincho","apagao-sala","apagao-escada","apagao-helena","apagao-xadrez","botija-botas","botija-pote","botija-armario","botija-posto","botija-punhal","botija-cafe"]);
+  const FOTOS_JPG = new Set(["maresia-camara","maresia-terraco","maresia-terno","maresia-lixo","maresia-caixa","maresia-cozinha","maresia-video1","maresia-video2","maresia-video3","brinde-copos","brinde-foto","brinde-camera","sanfona-vitrine","sanfona-botao","sanfona-camera1","sanfona-camera2","nina-show","nina-camera1","nina-camera2","corrida-objetos","corrida-oficina","corrida-guincho","apagao-sala","apagao-escada","apagao-helena","apagao-xadrez","botija-botas","botija-pote","botija-armario","botija-posto","botija-punhal","botija-cafe"]);
   const fotoSrc = nome => `casos/${nome}.${FOTOS_JPG.has(nome) ? 'jpg' : 'webp'}`;
   const T = telaJogo({
     id: 'caso', nome: 'Caso da Vez', cor: '#d9a066',
