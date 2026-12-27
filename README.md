@@ -1,4 +1,4 @@
-# Mesa pa Drois
+# Mesa da Turma
 
 Coleção de 35 jogos de festa para 1 a 8 pessoas, no mesmo celular ou tablet, em HTML, CSS e JavaScript puros, sem build. O **Caso da Vez** é online: cada pessoa entra com o próprio celular.
 
@@ -67,6 +67,7 @@ Arquivos:
 - `online.js`: a tela do jogo
 - `qr.js`: gerador de QR Code em JavaScript puro (modo byte, correção M, versões 1 a 9), sem biblioteca de fora. A sala mostra o QR do próprio convite; quem aponta a câmera cai no site já com o código e, se o aparelho já souber o nome, entra sem tocar em nada
 - `casos/`: imagens e áudios das provas
+- `ferramentas/marca.py`: desenha o ícone do app, o favicon e a imagem de preview (`og.png`)
 - `ferramentas/`: programas que desenham as imagens (`provas.py`, `provas2.py`) e tratam os áudios (`som.py`, `som2.py`). As falas foram feitas no ElevenLabs
 
 Para testar no computador: `cd servidor && npm install && npm start`, abra o site em `localhost` e grave `mpd-servidor` com `"ws://localhost:8788"` no localStorage.

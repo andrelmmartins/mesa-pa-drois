@@ -6,7 +6,7 @@ import { guarda, busca } from './contas.js';
 
 const PORTA = process.env.PORT || 8787, salas = new Map();
 const ORIGENS = (process.env.ORIGENS || '').split(',').filter(Boolean);
-const origemOk = o => !o || o === 'null' ? process.env.NODE_ENV !== 'production' : ORIGENS.includes(o) || /^https:\/\/mesa-pa-drois[a-z0-9-]*\.vercel\.app$/.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+const origemOk = o => !o || o === 'null' ? process.env.NODE_ENV !== 'production' : ORIGENS.includes(o) || /^https:\/\/(mesadaturma|mesa-pa-drois)[a-z0-9-]*\.vercel\.app$/.test(o) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
 
 const http1 = http.createServer((q, r) => { r.writeHead(q.url === '/' || q.url.startsWith('/saude') ? 200 : 404, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'cache-control': 'no-store' }); r.end(JSON.stringify({ ok: true, salas: salas.size })) });
 const wss = new WebSocketServer({ server: http1, maxPayload: 16384, verifyClient: ({ origin }) => origemOk(origin) });

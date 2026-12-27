@@ -1,7 +1,7 @@
 // Caso da Vez: investigação online. Cada pessoa no seu aparelho, todas na mesma sala
 (() => {
   'use strict';
-  const SERVIDOR = ler('servidor', '') || 'wss://mesa-pa-drois-salas.onrender.com', SITE = 'https://mesa-pa-drois.vercel.app';
+  const SERVIDOR = ler('servidor', '') || 'wss://mesa-pa-drois-salas.onrender.com', SITE = 'https://mesadaturma.vercel.app';
   const CONTAS = ler('contas', '') || 'https://br-hidden-bread-blhdhkq1-contas.compute.c-17.us-east-1.aws.neon.tech';
   // conta: guarda os casos já resolvidos para não repetir a surpresa
   const conta = {
@@ -53,7 +53,7 @@
 
   // ---------- conexão
   function liga(pedido) {
-    if (/claude/.test(location.hostname)) return diz('Este jogo é online e só funciona no site: mesa-pa-drois.vercel.app');
+    if (/claude/.test(location.hostname)) return diz('Este jogo é online e só funciona no site: mesadaturma.vercel.app');
     quer = pedido; clearTimeout(volta); if (ws && ws.readyState < 2) { if (ws.readyState === 1) manda(pedido); return }
     ocupa(true); clearTimeout(lento); lento = setTimeout(() => { if (!E) diz('Acordando o servidor. Na primeira vez pode levar até um minuto.') }, 2500);
     const w = ws = new WebSocket(SERVIDOR);
@@ -74,10 +74,10 @@
   function sai(txt) { if (ws?.readyState === 1) ws.send('{"t":"sair"}'); quer = null; clearTimeout(volta); clearTimeout(lento); const w = ws; ws = null; setTimeout(() => w?.close(), 200); E = null; chave = ''; abriu = mostrouFim = ''; guarda(null); vistas.clear(); voto = {}; fechaVisor(); $('caso').classList.remove('caiu', 'telao'); T.fecha(); ocupa(false); diz(txt || '') }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && quer && !ws) { tenta = 0; liga(quer) } });
   const meuNome = () => { const n = $('k-nome').value.trim(); if (!n) { diz('Escreva o seu nome primeiro.'); $('k-nome').focus(); return '' } gravar('caso-nome', n); return n };
-  const podeConta = /mesa-pa-drois[\w-]*\.vercel\.app$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  const podeConta = /^(mesadaturma|mesa-pa-drois)[\w-]*\.vercel\.app$/.test(location.hostname) || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
   function pintaConta() {
     const n = Object.values(conta.feitos).filter(x => x !== 'andamento').length;
-    if (!podeConta) return bota($('k-conta'), `<p class="k-dica">Esta é uma cópia do jogo. Os casos que vocês resolverem ficam guardados só neste aparelho. Para guardar na conta, joguem em <b>mesa-pa-drois.vercel.app</b>.</p>`);
+    if (!podeConta) return bota($('k-conta'), `<p class="k-dica">Esta é uma cópia do jogo. Os casos que vocês resolverem ficam guardados só neste aparelho. Para guardar na conta, joguem em <b>mesadaturma.vercel.app</b>.</p>`);
     $('k-conta').innerHTML = conta.entrou()
       ? `<div class="k-eu"><span><b>${esc(conta.nome)}</b><small>${n ? plural(n, 'caso encerrado', 'casos encerrados') : 'nenhum caso encerrado ainda'}</small></span><button class="b claro" data-conta="sair">Sair da conta</button></div>`
       : `<button class="b claro" data-conta="entrar">Entrar na minha conta</button><p class="k-dica">Com conta, os casos que você já resolveu ficam marcados em qualquer aparelho. Sem conta, só neste.</p>`;
