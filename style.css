@@ -579,3 +579,4 @@ h1,h2,#caso h3,.k-casos b,.k-fim h2,.faixa h2{text-wrap:balance}
 .b-ops button{background:none;border:0;padding:4px 0;font:inherit;font-weight:700;text-decoration:underline;color:inherit;cursor:pointer}
 .b-ops small{margin:0}
 @media(prefers-reduced-motion:reduce){.b-bola.grande.nova,.b-num.marcada::after,.b-quase,.b-grito,.b-fim .b-grande{animation:none}}
+img.k-ret.foto{object-fit:cover;object-position:50% 20%;background:var(--cinza)}
