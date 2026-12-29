@@ -4,7 +4,7 @@
   const tira = baralho(PARES), NOMEP = { convidado: 'Convidado', confuso: 'Confuso', penetra: 'Penetra' };
   const T = telaJogo({
     id: 'penetra', nome: 'Penetra na Festa', cor: '#ffcf5c',
-    regras: ['Passem o aparelho. Cada um segura o cartão para ver sua palavra em segredo.', 'Os convidados têm a mesma palavra. O confuso tem uma parecida e não sabe disso. O penetra não tem palavra nenhuma e precisa fingir.', 'Cada um dá uma pista curta sobre a própria palavra, na ordem da tela.', 'Conversem e votem em quem parece estranho. Quem sair mostra o papel.', 'O penetra, ao ser pego, pode tentar adivinhar a palavra dos convidados. Se acertar, ele ganha.', 'Os convidados ganham se tirarem todos os estranhos. Os estranhos ganham se sobrarem em número igual ao dos convidados.', 'Vitória dos convidados vale 1 ponto para cada. Vitória dos estranhos vale 3.'],
+    regras: ['Passem o aparelho. Cada um vê a sua palavra em segredo.', 'Os convidados têm a mesma palavra. O confuso tem uma parecida. O penetra não tem nenhuma.', 'Cada um dá uma pista curta. Depois votem em quem parece estranho.', 'O penetra pego pode chutar a palavra. Se acertar, ganha.', 'Convidados ganham tirando os estranhos.'],
     prep: `<h2>Tem gente estranha na festa</h2><div class="turma"></div><h3 class="pf-h">Quem se mistura na festa?</h3><div id="pf-quem" class="opcoes"><button data-v="sorte">Surpresa</button><button data-v="penetra">Com penetra</button><button data-v="confuso">Só confuso</button></div><p class="dica" id="pf-txt"></p><button class="b ir">Começar</button>`,
     mesa: `<div class="lista"></div><div class="palco"></div><p class="fala" aria-live="polite"></p><div class="bots"></div>`
   });

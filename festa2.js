@@ -39,7 +39,7 @@
     let papel, vivos, noite, alvo, salvo, antes, ult, dica;
     const T = telaJogo({
       id: 'lobisomem', nome: 'Noite do Lobisomem', cor: '#7f8fd6', aoSair: () => { Relogio.atual?.para(); T?.mesa.classList.remove('noite') },
-      regras: ['Cada pessoa vê o próprio papel em segredo.', 'De noite, o aparelho passa por todo mundo, e cada um toca em alguém. Assim ninguém sabe quem fez o quê.', 'O lobisomem escolhe uma vítima. A benzedeira protege uma pessoa, sem repetir a mesma na noite seguinte. A vidente descobre se alguém é lobisomem.', 'De dia, a vila conversa e manda alguém embora. A pessoa mostra o papel.', 'A vila vence quando não sobrar lobisomem. Os lobisomens vencem quando forem metade da vila.', 'Com 7 ou 8 pessoas, são dois lobisomens. Quem saiu do jogo não dá palpite!'],
+      regras: ['Cada um vê o seu papel em segredo.', 'De noite, o aparelho passa por todos e cada um toca em alguém. O lobisomem ataca, a benzedeira protege, a vidente investiga.', 'De dia, a vila conversa e manda alguém embora.', 'A vila vence sem lobisomens. Eles vencem quando forem metade.'],
       prep: '<h2>Um de vocês uiva à noite</h2><div class="turma"></div><p class="dica" id="lb-txt"></p><button class="b ir">Começar</button>',
       mesa: '<div class="lista"></div><div class="palco"></div><div class="barra" hidden></div><p class="fala" aria-live="polite"></p><div class="bots"></div>'
     });

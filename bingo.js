@@ -4,7 +4,7 @@
   const SERVIDOR = ler('servidor', '') || 'wss://mesa-pa-drois-salas.onrender.com', SITE = 'https://mesadaturma.vercel.app';
   const T = telaJogo({
     id: 'bingo', nome: 'Bingo', cor: '#ff8a4c',
-    regras: ['Cada pessoa entra com o <b>próprio celular</b> na mesma sala.', 'O mestre escolhe cartela de <b>15</b> ou <b>24</b> números, se vale mais de uma cartela, se ele também joga e se há prêmio de linha.', 'O mestre sorteia e canta a pedra. A da vez fica grande; as cinco anteriores andam na fila.', 'Marque o número na sua cartela. Os outros não marcam sozinhos, para ninguém passar batido.', 'O mestre vê quem deixou passar um número. Se ele estiver jogando, a cartela dele marca sozinha.', 'Se o prêmio de linha estiver ligado, a linha completa brilha.', 'Fechou a cartela? Aparece o botão <b>BINGO!</b>. Quem apertar primeiro ganha. Se faltar número, o grito não vale.', 'O celular do mestre é o locutor: fala a pedra e o apelido dela. Dá para deixar o sorteio automático.'],
+    regras: ['Cada um entra na sala com o <b>próprio celular</b>.', 'O mestre sorteia. O celular dele canta a pedra e o apelido.', 'Marque o número na sua cartela. Ela não marca sozinha.', 'Cartela cheia? Aperte <b>BINGO!</b>. Vale o primeiro grito certo.'],
     prep: `<h2>Pedra cantada, cartela na mão</h2><p>O mestre sorteia. Cada um marca no próprio celular.</p>
       <label for="b-nome">Seu nome</label><input id="b-nome" maxlength="14" autocomplete="off">
       <button class="b" id="b-criar">Criar uma sala</button>

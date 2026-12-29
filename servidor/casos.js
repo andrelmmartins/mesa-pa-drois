@@ -124,6 +124,114 @@ export const CASOS = [
       texto('arquivo', 1, 'Veículos', 'Igor Matos: hatch cinza, com bagageiro de teto.\nPedro Valente: van branca.\nCecília Rios: moto vermelha.\nHaroldo Pimenta: sedã preto, com motorista.\nLéo Duarte: hatch cinza, sem bagageiro.\nTânia Braga: não dirige.'),
       texto('arquivo', 2, 'Aluguel do estúdio velho', 'Galpão 3, ao lado da estação velha. A porta dos fundos dá para o canal. Alugado de 2021 a 2023.\nInquilino: Igor Matos, CPF de final 418.\nObservação: "Cano do banheiro enferrujado, com vazamento. Conserto por conta do inquilino."\nTrabalharam lá Igor, Nina, Pedro, que pintou as paredes de azul, e Cecília, por dois meses.\nAs cópias das chaves nunca foram devolvidas.')
     ]
+  },
+  {
+    id: 'arraia', titulo: 'Quadrilha sem Noivo', nivel: 'Médio', atos: 2, min: [30, 40],
+    resumo: 'No arraiá da escola, o professor que puxava a quadrilha some minutos antes de dançar e é achado no almoxarifado.',
+    abertura: 'Sábado, 20 de junho. O arraiá do Colégio São Bento está lotado. Às 20h30, a quadrilha devia entrar, mas o noivo não aparece. Às 20h40, o porteiro acha o professor Rodrigo Leal caído no almoxarifado, atrás do palco. Ao lado dele, a caixa do dinheiro da festa está aberta. E cheia.',
+    som: ['arraia-chamada', 'Ligação para a emergência, 20h42', 'Moça, é do Colégio São Bento, do arraiá! O professor Rodrigo tá caído aqui no almoxarifado, tem sangue na cabeça dele... Não, não tá respirando. A quadrilha tá esperando ele lá fora, ninguém sabe ainda. Pelo amor de Deus, vem logo!'],
+    suspeitos: [
+      ['Celeste Amorim', 58, 'Diretora da escola. Apresentava o bingo no palco.', 0],
+      ['Fábio Leal', 33, 'Irmão da vítima. Sanfoneiro do trio da festa.', 1],
+      ['Mirela Souto', 29, 'Professora. Ex-noiva de Rodrigo e noiva da quadrilha.', 2],
+      ['Benedito Ramos', 66, 'Porteiro há 30 anos. Achou o corpo.', 3],
+      ['Kauan Matos', 24, 'Ex-aluno. DJ da rádio da escola.', 4],
+      ['Vera Lúcia Pinto', 45, 'Presidente da associação de pais. Cuida das barracas.', 5]
+    ],
+    como: ['Empurrão da escada do almoxarifado', 'Pancada com o troféu da quadrilha', 'Choque no fio das bandeirinhas', 'Fumaça da fogueira na sala fechada'],
+    porque: ['Ciúme do noivado desfeito', 'Vingança por uma reprovação', 'Esconder um desvio no dinheiro das fichas', 'Ficar com o cargo de diretor'],
+    solucao: { quem: 5, como: 1, porque: 2 },
+    final: 'Desde o arraiá do ano passado, Vera Lúcia passava parte do dinheiro das fichas para a própria conta. Rodrigo, que cuidava do caixa, contou as fichas e achou o buraco de R$ 9 mil. Marcou com ela às 20h no almoxarifado, antes de mostrar o caderno à diretora. Vera pegou no palco o troféu do concurso, bateu nele por trás e levou o caderno. Lavou o troféu na tina da pescaria e o enterrou na serragem. A caixa ficou cheia porque ela nunca quis o dinheiro da noite. Queria o caderno.',
+    provas: [
+      texto('policia', 1, 'Boletim de ocorrência', 'Vítima: Rodrigo Leal, 36 anos, professor de Educação Física e tesoureiro da festa.\nAchado às 20h40 no almoxarifado, caído de bruços no meio da sala, longe da escada.\nMorte entre 20h05 e 20h30. Pancada forte atrás da cabeça.\nA caixa do dinheiro estava aberta, com R$ 18 mil dentro.\nO caderno de contas que ele carregava sumiu.'),
+      texto('policia', 2, 'Busca nas barracas', 'O troféu do concurso de quadrilhas sumiu do palco durante a festa.\nApareceu enterrado na serragem da barraca da pescaria, às 23h.\nFoi lavado, mas ficou sangue na rosca da base. Nenhuma digital.'),
+      texto('pericia', 1, 'Exame do corpo', 'A ferida tem borda reta, com cantos, de uns 8 centímetros. Dentro dela havia purpurina dourada.\nSem fratura de queda. Sem queimadura de choque. Pulmões limpos, sem fumaça.\nEle estava de pé, de costas para quem bateu.'),
+      texto('pericia', 2, 'O troféu', 'Base quadrada de 8 cm por 8 cm, pintada de dourado com purpurina. Pesa 2 quilos.\nO sangue na rosca é de Rodrigo.\nNa serragem em volta, uma presilha de cabelo em forma de flor de chita.'),
+      chat('celular', 1, 'Conversa com Fábio', 'Fábio (irmão)', [['Fábio', 'Mano, me empresta 2 mil até o fim do mês', '15:10'], ['Eu', 'De novo, Fábio? Não dá', '15:22'], ['Fábio', 'Tu vai ver quando precisar de mim', '15:23'], ['Fábio', 'Tô brincando, besta. Toca comigo hoje no palco?', '15:40'], ['Eu', 'Só se for no xote', '15:41']]),
+      chat('celular', 2, 'Conversa com a diretora', 'Dona Celeste', [['Eu', 'As fichas não batem com o dinheiro. Falta uns 9 mil desde o arraiá passado', '18:05'], ['Celeste', 'Tem certeza, Rodrigo?', '18:07'], ['Eu', 'Contei duas vezes. Tá tudo no caderno', '18:08'], ['Eu', 'Quem cuida das fichas pediu pra explicar antes. Vou conversar às 20h no almoxarifado', '18:10'], ['Eu', 'Depois da quadrilha mostro o caderno pra senhora', '18:11']]),
+      img('imprensa', 1, 'Programa do arraiá', 'arraia-programa', 'Folheto da festa. O trio de Fábio Leal toca no palco das 19h30 às 21h, sem pausa. O bingo com Dona Celeste vai das 20h às 20h30, no outro lado do pátio.'),
+      texto('imprensa', 2, 'Rádio da escola', 'A rádio transmitiu a festa ao vivo, com voz e uma câmera no pátio.\nKauan Matos fala no microfone da cabine das 19h às 20h50, com pausas de no máximo três minutos.\nNo vídeo, o trio de Fábio toca no palco o tempo todo, e Dona Celeste canta o bingo das 20h às 20h31.'),
+      img('financas', 1, 'Planilha das fichas', 'arraia-fichas', 'Folha do caderno de Rodrigo, achada em foto no celular dele. Em 2025, foram vendidas fichas que somam R$ 31 mil, mas só entraram R$ 22 mil no caixa.'),
+      texto('financas', 2, 'Conta da associação de pais', 'Seis transferências da conta da associação para uma conta pessoal, entre julho de 2025 e maio de 2026.\nTotal: R$ 9.200.\nTitular da conta que recebeu: V. L. Pinto.'),
+      img('cameras', 1, 'Pátio, 20h02', 'arraia-camera', 'A câmera do pátio pega alguém de chapéu de palha e vestido xadrez entrando no corredor do almoxarifado. Quase todo mundo na festa está vestido assim.'),
+      texto('cameras', 2, 'Câmera da portaria', 'Benedito Ramos aparece sentado na portaria das 19h50 às 20h38, conferindo os ingressos.\nÀs 20h38, ele sai correndo em direção ao palco, depois de um garoto chamar por ele.'),
+      texto('testemunhas', 1, 'A mãe de uma noivinha', '"Fiquei no camarim das meninas das 19h40 até a hora da quadrilha. A professora Mirela maquiou as quinze, uma por uma, e não saiu de lá.\nEla me disse que o Rodrigo ia resolver um rolo de dinheiro antes de dançar."'),
+      texto('testemunhas', 2, 'O vendedor de pamonha', '"Lá pelas oito e vinte e cinco, vi a dona Vera voltando para a pescaria com o braço molhado e serragem no vestido. Disse que tinha derramado quentão.\nE estava sem uma das presilhas de flor no cabelo."'),
+      texto('arquivo', 1, 'Quem cuida do quê', 'Caixa da festa: Rodrigo Leal.\nFichas e barraca da pescaria: associação de pais.\nSom e rádio: Kauan Matos.\nPortaria: Benedito Ramos.\nTroféu do concurso: fica no palco, à vista de todos.'),
+      texto('arquivo', 2, 'Ata da associação', 'Vera Lúcia Pinto assumiu a presidência e as fichas em junho de 2025.\nNos três anos anteriores, o arraiá deu lucro de R$ 8 mil a R$ 10 mil.\nEm 2025, deu lucro de R$ 400.')
+    ]
+  },
+  {
+    id: 'balsa', titulo: 'A Balsa da Meia-Noite', nivel: 'Médio', atos: 2, min: [30, 40],
+    resumo: 'Na travessia mais vazia da noite, o dono de uma peixaria é achado morto dentro do próprio carro, no convés.',
+    abertura: 'Madrugada de 3 de novembro. A balsa sai do Porto da Ilha às 23h50 com quarenta carros e meia dúzia de passageiros acordados. Às 0h35, o marinheiro que confere as amarras acha Gilvan Rocha morto no banco do motorista. As janelas estão abertas. Falta um quarto de hora para atracar, e ninguém desceu.',
+    som: ['balsa-radio', 'Rádio da balsa para a capitania, 0h37', 'Capitania, aqui é a Balsa Estrela do Mar, câmbio. Temos um passageiro sem vida no convés de veículos. Homem, uns cinquenta anos, dentro do carro dele. Ninguém desce, ninguém sobe. Peço polícia no cais na chegada, câmbio. Repito: ninguém desce.'],
+    suspeitos: [
+      ['Selma Rocha', 49, 'Esposa. Viajava no salão de passageiros.', 0],
+      ['Tiago Rocha', 26, 'Filho. Quer vender a peixaria do pai.', 1],
+      ['Elias Neném', 61, 'Comandante da balsa há vinte anos.', 2],
+      ['Jurema Dias', 38, 'Sócia de Gilvan na peixaria.', 3],
+      ['Dudu Cardoso', 30, 'Marinheiro. Amarra os carros e achou o corpo.', 4],
+      ['Abdias Lima', 55, 'Vende cocada na travessia toda noite.', 5]
+    ],
+    como: ['Empurrado no mar e trazido de volta', 'Envenenado no café da lanchonete', 'Estrangulado com uma corda', 'Asfixiado com a fumaça do escapamento'],
+    porque: ['Ficar com a herança da peixaria', 'Esconder a pesca de lagosta no defeso', 'Ciúme de um caso antigo', 'Pagar uma dívida de jogo'],
+    solucao: { quem: 3, como: 2, porque: 1 },
+    final: 'Jurema guardava lagosta pescada no defeso no fundo da câmara fria da peixaria e vendia com nota de peixe. Gilvan achou as caixas naquela tarde e disse que ia ao Ibama na segunda. Na balsa, ela vestiu a capa amarela, entrou no carro dele pela porta do passageiro e o estrangulou com a corda azul dos manzuás que levava no porta-malas. Abriu as janelas para parecer que ele dormia. Voltou ao próprio carro e fingiu dormir. A corda de 8 milímetros não existe na balsa. Só nas armadilhas de lagosta.',
+    provas: [
+      texto('policia', 1, 'Boletim de ocorrência', 'Vítima: Gilvan Rocha, 52 anos, dono da Peixaria Rocha.\nAchado às 0h35 no banco do motorista, com o cinto solto e as janelas abertas.\nMorte entre 0h05 e 0h25.\nCarteira e celular no bolso. Motor desligado, chave no painel.\nA balsa saiu às 23h50 e só atracou às 0h50. Ninguém deixou o barco.'),
+      texto('policia', 2, 'Revista dos carros', 'Todos os carros do convés foram abertos no cais.\nNo porta-malas do carro de Jurema Dias: oito armadilhas de lagosta, chamadas manzuás, e um rolo de corda azul de 8 milímetros, com um pedaço recém-cortado.'),
+      texto('pericia', 1, 'Exame do corpo', 'Marca fina e trançada em volta do pescoço, de uns 8 milímetros.\nSem água nos pulmões. Sem veneno no sangue. Sem fumaça no sangue.\nNas unhas de Gilvan, fibras azuis e um fio de plástico amarelo.'),
+      texto('pericia', 2, 'As cordas da balsa', 'As cordas da balsa, usadas para prender os carros, são amarelas e grossas, de 20 milímetros.\nA fibra azul nas unhas da vítima é de uma corda fina, de 8 milímetros, do tipo usado em armadilha de lagosta.'),
+      chat('celular', 1, 'Conversa com Tiago', 'Tiago (filho)', [['Tiago', 'Pai, o comprador quer ver a peixaria segunda', '19:02'], ['Eu', 'Não vendo. Já disse', '19:05'], ['Tiago', 'O senhor é teimoso que só', '19:06'], ['Eu', 'Teimoso e vivo. Vem jantar amanhã?', '19:10'], ['Tiago', 'Vou. Mas vou falar da venda', '19:11']]),
+      chat('celular', 2, 'Conversa com o fiscal', 'Romeu (Ibama)', [['Eu', 'Romeu, achei lagosta no fundo da minha câmara fria. Em pleno defeso', '17:40'], ['Romeu', 'Quem tem a chave?', '17:44'], ['Eu', 'Eu e a minha sócia. Eu não fui', '17:45'], ['Eu', 'Ela disse pra eu esperar, que explicava na travessia', '17:46'], ['Romeu', 'Não espere. Segunda cedo no escritório', '17:48']]),
+      texto('imprensa', 1, 'Live do filho', 'Tiago Rocha fez uma transmissão ao vivo no convés de cima, mostrando as luzes da cidade.\nA live vai de 0h01 a 0h31, sem cortes. Ele aparece o tempo inteiro, encostado na grade.'),
+      texto('imprensa', 2, 'Notícia antiga', 'Jornal da Ilha, março: "Ibama apreende 300 quilos de lagosta pescada no defeso no Porto da Ilha. A carga ia para restaurantes da capital. Ninguém foi preso."'),
+      img('financas', 1, 'Nota fiscal na peixaria', 'balsa-nota', 'Achada na gaveta da peixaria. Compra de 40 manzuás e 200 metros de corda azul de 8 mm, em agosto, em nome de Jurema Dias. A peixaria não pesca. Só compra e vende.'),
+      texto('financas', 2, 'Vendas da peixaria', 'Em outubro, a peixaria vendeu 280 quilos de "badejo" para dois restaurantes da capital, a preço de lagosta.\nAs notas foram emitidas pelo celular de Jurema Dias.'),
+      img('cameras', 1, 'Convés de veículos, 0h09', 'balsa-camera', 'Câmera do convés. Uma pessoa de capa de chuva amarela, com o capuz na cabeça, passa entre os carros em direção à fila do meio. Às 0h21, volta pelo mesmo caminho.'),
+      texto('cameras', 2, 'Câmera da lanchonete', 'Selma Rocha aparece numa mesa da lanchonete das 23h55 às 0h33, jogando dominó com Abdias Lima e duas passageiras.\nO café que Gilvan tomou às 23h52 foi servido no mesmo bule de todo mundo.'),
+      texto('testemunhas', 1, 'O comandante', '"Fiquei na cabine de comando a travessia toda. O rádio grava minha voz a cada dez minutos, pode ouvir.\nO Dudu passou pela proa às 0h10 para conferir a rampa e ficou comigo na escada até 0h30, me ajudando com uma luz queimada."'),
+      texto('testemunhas', 2, 'Uma passageira', '"Desci ao convés para pegar meu casaco às 0h20. Vi a moça da peixaria saindo do carro do homem, pelo lado do passageiro, tirando uma capa amarela.\nEla entrou no carro dela e deitou o banco."'),
+      texto('arquivo', 1, 'Lista dos carros', 'Fila do meio: carro de Gilvan Rocha, logo atrás o de Jurema Dias.\nSelma e Tiago viajaram no carro de Gilvan, mas subiram para o salão logo na saída.\nAbdias não tem carro. Viaja a pé.'),
+      texto('arquivo', 2, 'Contrato da peixaria', 'Sociedade entre Gilvan Rocha e Jurema Dias, metade para cada um.\nCláusula 9: se um sócio for condenado por crime ambiental, perde a parte dele para o outro.\nSe um sócio morrer, a parte dele vai para a família.')
+    ]
+  },
+  {
+    id: 'circo', titulo: 'O Salto do Falcão', nivel: 'Médio', atos: 2, min: [30, 40],
+    resumo: 'Diante de trezentas pessoas, o trapezista mais famoso do sertão cai, e a rede que devia segurá-lo cede.',
+    abertura: 'Sexta, 11 de setembro. O Circo Estrela do Sertão faz a estreia na praça de Taperoá. Às 21h18, no meio do número mais esperado, Leandro "Falcão" Brito solta o trapézio e cai. A rede de segurança abre de um lado. A plateia pensa que é parte do show até ver a avó dele correr para o picadeiro.',
+    som: ['circo-chamada', 'Ligação para a emergência, 21h20', 'Ambulância, pelo amor de Deus! Circo Estrela do Sertão, na praça! O trapezista caiu, a rede abriu... Ele não se mexe. Tem trezentas pessoas aqui, criança chorando... A avó dele tá do lado dele, não deixa ninguém chegar. Vem rápido!'],
+    suspeitos: [
+      ['Zefinha Brito', 70, 'Dona do circo e avó da vítima.', 0],
+      ['Marlon Brito', 35, 'Primo de Leandro. Apresentador do circo.', 1],
+      ['Kátia Lins', 28, 'Trapezista. Parceira de número e namorada de Leandro.', 2],
+      ['Tião Pipoca', 59, 'Palhaço do circo há quarenta anos.', 3],
+      ['Ivan Soares', 44, 'Chefe da montagem. Cuida da lona, das cordas e da rede.', 4],
+      ['Laila Duarte', 33, 'Contorcionista. Saiu do circo brigada e voltou este ano.', 5]
+    ],
+    como: ['Corda do trapézio cortada', 'Ganchos da rede abertos no intervalo', 'Calmante no suco antes do número', 'Holofote apontado nos olhos'],
+    porque: ['Ciúme da namorada', 'Pagar uma dívida de jogo', 'Vingança por uma demissão', 'Ficar com o circo da família'],
+    solucao: { quem: 1, como: 1, porque: 3 },
+    final: 'Na segunda, Zefinha assinou um testamento novo e deixou o circo para Leandro. Marlon, que já tinha prometido vender a lona e os trailers a um empresário, ficou sem nada. No intervalo, com a lona escura, disse que ia ao banheiro, passou por baixo da arquibancada e abriu dois ganchos da rede com o alicate que guardava na caixa do microfone. Voltou ao picadeiro a tempo de anunciar o salto do primo. A graxa amarela dos ganchos ficou na luva branca de apresentador.',
+    provas: [
+      texto('policia', 1, 'Boletim de ocorrência', 'Vítima: Leandro Brito, 31 anos, trapezista.\nCaiu às 21h18, de 9 metros de altura. A rede abriu do lado esquerdo e ele bateu no chão.\nO número começou às 21h10, logo depois do intervalo, que foi das 20h50 às 21h05.\nDurante o intervalo, a luz da lona fica apagada.'),
+      texto('policia', 2, 'A caixa do microfone', 'Na caixa do microfone sem fio do apresentador, a polícia achou um alicate de bico com graxa amarela.\nA graxa é a mesma dos ganchos da rede.\nSó o apresentador abre essa caixa. A chave fica com ele.'),
+      texto('pericia', 1, 'O trapézio e o corpo', 'A corda do trapézio está inteira, sem cortes.\nNo sangue de Leandro não há calmante nem álcool.\nO holofote estava fixo, apontado para o centro do picadeiro, como em todos os ensaios.'),
+      img('pericia', 2, 'A rede de segurança', 'circo-rede', 'Dos 12 ganchos que prendem a rede, dois do lado esquerdo estavam abertos. Os ganchos não abrem sozinhos: é preciso girar a rosca com uma ferramenta. Nas roscas, graxa amarela de montagem.'),
+      chat('celular', 1, 'Conversa com Kátia', 'Kátia', [['Kátia', 'Hoje a gente faz o salto triplo?', '17:10'], ['Eu', 'Faz. Pra vó ver', '17:12'], ['Kátia', 'Tô com medo, viu', '17:13'], ['Eu', 'Com a rede do Ivan, nem eu caio', '17:14'], ['Kátia', 'Te amo, besta', '17:14']]),
+      chat('celular', 2, 'Conversa com a avó', 'Vó Zefinha', [['Vó Zefinha', 'Assinei os papéis hoje, meu filho. O circo é teu quando eu me for', 'seg 10:02'], ['Eu', 'Vó, e o Marlon?', 'seg 10:05'], ['Vó Zefinha', 'O Marlon quer vender tudo. Já mandou até homem vir medir a lona', 'seg 10:07'], ['Vó Zefinha', 'Não contei pra ele. Mas ele desconfia', 'seg 10:08']]),
+      img('imprensa', 1, 'Cartaz da estreia', 'circo-cartaz', 'Programa da noite: Tião Pipoca abre às 20h, o intervalo vai das 20h50 às 21h05, e "Falcão e Kátia, o salto triplo" fecha o espetáculo. Apresentação de Marlon Brito.'),
+      texto('imprensa', 2, 'Live da contorcionista', 'Laila Duarte fez uma transmissão ao vivo de dentro do trailer dela, das 20h45 às 21h12, respondendo perguntas dos fãs.\nO trailer fica atrás da lona, a 40 metros da entrada dos artistas.'),
+      texto('financas', 1, 'Proposta pelo circo', 'Carta de um empresário de Campina Grande para Marlon Brito, de agosto:\n"Confirmo a compra da lona, dos seis trailers e do caminhão por R$ 900 mil, assim que o senhor for o dono legal do circo."'),
+      img('financas', 2, 'O testamento novo', 'circo-testamento', 'Testamento de Zefinha Brito, assinado em cartório na segunda-feira, 7 de setembro. O circo, a lona e os trailers ficam para o neto Leandro. O neto Marlon recebe uma lembrança: o primeiro microfone do avô.'),
+      texto('cameras', 1, 'Câmera da bilheteria', 'A câmera da bilheteria mostra Zefinha Brito vendendo ingressos e pipoca das 20h40 às 21h15. Ela não sai do lugar.'),
+      texto('cameras', 2, 'Câmera do gerador', 'Ivan Soares aparece do lado de fora da lona das 20h48 às 21h08, consertando o gerador com um eletricista.\nÀs 20h35, antes disso, ele fotografou a rede presa e assinou a ficha de conferência.'),
+      texto('testemunhas', 1, 'O preparador físico', '"A Kátia aqueceu comigo atrás da cortina o intervalo todo. Não soltou da minha mão no último alongamento.\nO Marlon passou por nós às 20h52, disse que ia ao banheiro. Voltou às 21h03, suado, ajeitando a luva."'),
+      texto('testemunhas', 2, 'Uma mãe na plateia', '"No intervalo, levei minha filha para tirar foto com o palhaço na porta da lona. O Tião ficou ali com as crianças do começo ao fim, fazendo bicho de bexiga.\nDepois, vi o apresentador anunciando o salto com uma luva manchada de amarelo."'),
+      texto('arquivo', 1, 'Ficha de conferência', 'Conferência da rede, 20h35, assinada por Ivan Soares: "12 ganchos fechados e travados".\nA foto anexada mostra os 12 ganchos fechados.\nEntre 20h35 e 21h10, ninguém da equipe de montagem voltou ao picadeiro.'),
+      texto('arquivo', 2, 'Quem é quem no circo', 'Marlon Brito: apresentador há 12 anos. Usa luvas brancas no espetáculo.\nLaila Duarte: voltou em março, depois de três anos fora.\nIvan Soares: contratado há 8 anos.\nTião Pipoca: no circo desde 1986.')
+    ]
   }
 ];
 CASOS.forEach(c => c.provas.forEach((p, i) => { p.id = `${c.id}-${i}` }));

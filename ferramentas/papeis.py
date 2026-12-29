@@ -8,10 +8,11 @@ ORIG, MESAS, OUT = 'ferramentas/papeis-orig', 'ferramentas/mesas', 'casos'
 SO = sys.argv[1:]
 FORMICA = {'brinde-laudo', 'brinde-ficha', 'sanfona-ficha', 'corrida-multa', 'corrida-chassi2', 'apagao-avisos'}
 VINCO = {'brinde-nota', 'sanfona-bilhete', 'corrida-folha', 'botija-lista', 'botija-folheto', 'apagao-recorte',
-         'corrida-multa', 'brinde-ficha', 'apagao-capa'}
+         'corrida-multa', 'brinde-ficha', 'apagao-capa', 'arraia-programa', 'circo-testamento'}
 DESENHOS = ['brinde-laudo', 'brinde-nota', 'brinde-ficha', 'sanfona-bilhete', 'sanfona-recibo', 'sanfona-ficha',
             'nina-bilhete', 'nina-cupom', 'corrida-multa', 'corrida-folha', 'corrida-chassi2', 'apagao-avisos',
-            'apagao-recorte', 'apagao-capa', 'botija-caderneta', 'botija-lista', 'botija-folheto']
+            'apagao-recorte', 'apagao-capa', 'botija-caderneta', 'botija-lista', 'botija-folheto',
+            'arraia-programa', 'arraia-fichas', 'balsa-nota', 'circo-cartaz', 'circo-testamento']
 JORNAIS = ['brinde-jornal', 'sanfona-jornal1', 'sanfona-jornal2', 'nina-jornal', 'corrida-jornal',
            'apagao-jornal', 'maresia-jornal']
 
@@ -113,7 +114,12 @@ for nome in DESENHOS:
     sem = int(rng0.integers(1e6))
     if SO and nome not in SO: continue
     im = cv2.imread(guarda_original(nome, 'webp'))
-    m = mascara(im, 105)
+    if nome.split('-')[0] in ('arraia', 'balsa', 'circo'):
+        # fundo liso #3a2b20: o papel é tudo o que foge dele
+        d = np.abs(im.astype(np.int16) - [32, 43, 58]).sum(2)
+        m = mascara(np.dstack([np.where(d > 40, 255, 0).astype(np.uint8)] * 3), 128)
+    else:
+        m = mascara(im, 105)
     if nome == 'apagao-capa': im = retinado(im, m)
     cv2.imwrite(f'{OUT}/{nome}.jpg', foto(nome, im, m, 960, 720, np.random.default_rng(sem)), [cv2.IMWRITE_JPEG_QUALITY, 84])
 with sync_playwright() as pw:
