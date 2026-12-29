@@ -108,9 +108,14 @@ export class BingoSala {
         if (casas) { this.linha = { de: g.id, nome: g.nome, i, casas }; break procura }
       }
     }
-    for (const g of this.jogam) for (let i = 0; i < g.cartelas.length; i++) {
-      if (cheia(g.cartelas[i])) { this.bingo = { de: g.id, nome: g.nome, i }; this.fase = 'fim'; return }
-    }
+  }
+  // o jogador grita BINGO: o servidor confere a cartela antes de encerrar
+  grita(g, i) {
+    if (this.fase !== 'jogo' || !g.joga) return false;
+    const c = g.cartelas[i]; if (!c) throw new Error('Essa cartela não existe.');
+    const falta = numeros(c).filter(n => !c.marcas.includes(n) || !this.cantadas.includes(n));
+    if (falta.length) { g.falsos = (g.falsos || 0) + 1; throw new Error(falta.length === 1 ? 'Calma! Ainda falta um número.' : `Calma! Ainda faltam ${falta.length} números.`) }
+    this.bingo = { de: g.id, nome: g.nome, i, casas: c.casas, marcas: c.marcas, pedras: this.cantadas.length }; this.fase = 'fim'; return true;
   }
   marca(g, i, n) {
     if (this.fase !== 'jogo' || !g.joga) return;
@@ -131,7 +136,9 @@ export class BingoSala {
     const v = { t: 'bingo', sala: this.codigo, fase: this.fase, nums: this.nums, varias: this.varias, mestreJoga: this.mestreJoga, premioLinha: this.premioLinha, eu,
       gente: this.gente.map(x => ({ id: x.id, nome: x.nome, on: x.on, mestre: x.id === this.mestre, joga: this.fase === 'sala' ? this.jogaDe(x) : x.joga, cartelas: x.cartelas.length })),
       cantadas: this.cantadas, atual: this.cantadas.at(-1) || 0, restam: this.fase === 'jogo' ? this.saco.length : 75,
-      cartelas: g.cartelas, linha: this.linha, bingo: this.bingo };
+      cartelas: g.cartelas, linha: this.linha, bingo: this.bingo,
+      prontas: g.cartelas.map((c, i) => cheia(c) ? i : -1).filter(i => i >= 0),
+      faltam: g.cartelas.map(c => numeros(c).filter(n => !c.marcas.includes(n)).length) };
     if (g.id === this.mestre && this.fase !== 'sala') v.mesa = this.jogam.map(x => ({ id: x.id, nome: x.nome, on: x.on, cartelas: x.cartelas, faltas: this.faltas(x) }));
     return v;
   }

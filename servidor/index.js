@@ -39,6 +39,7 @@ wss.on('connection', ws => {
         if (m.t === 'bingo-config') s.config(g, m); else if (m.t === 'bingo-prepara') s.prepara(g); else if (m.t === 'bingo-troca') s.troca(g, m.i); else if (m.t === 'bingo-mais') s.mais(g); else if (m.t === 'bingo-tira') s.tira(g, m.i);
         else if (m.t === 'bingo-comeca') s.comeca(g); else if (m.t === 'bingo-sorteia') { const n = s.sorteia(g); atualizaBingo(s); if (n) wss.clients.forEach(o => { if (o.bingo === s) manda(o, { t: 'bingo-canto', n, nums: s.nums }) }); return }
         else if (m.t === 'bingo-marca') s.marca(g, m.i, m.n);
+        else if (m.t === 'bingo-grita') { if (s.grita(g, m.i)) { atualizaBingo(s); wss.clients.forEach(o => { if (o.bingo === s) manda(o, { t: 'bingo-grito', nome: g.nome }) }) } return }
         else if (m.t === 'bingo-volta') s.volta(g); else if (m.t === 'bingo-sair') { s.sai(g); ws.g = ws.bingo = null; if (!s.gente.length) bingos.delete(s.codigo); else atualizaBingo(s); return }
         else return;
         return atualizaBingo(s);
