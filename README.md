@@ -1,6 +1,6 @@
 # Mesa da Turma
 
-Coleção de 35 jogos de festa para 1 a 8 pessoas, no mesmo celular ou tablet, em HTML, CSS e JavaScript puros, sem build. O **Caso da Vez** e o **Bingo** são online: cada pessoa entra com o próprio celular.
+Coleção de 36 jogos de festa para 1 a 8 pessoas, no mesmo celular ou tablet, em HTML, CSS e JavaScript puros, sem build. O **Caso da Vez**, o **Bingo** e o **Finge Costume** são online: cada pessoa entra com o próprio celular.
 
 | Jogo | O que é | Pessoas |
 | --- | --- | --- |
@@ -67,6 +67,7 @@ Arquivos:
 - `servidor/sala.js`: regras da sala. Só o que passa por `visao()` chega ao jogador. `previa()` devolve a chamada do caso (abertura, áudio e números) para quem ainda está escolhendo
 - `online.js`: a tela do Caso da Vez
 - `bingo.js` e `servidor/bingo.js`: o bingo online, com salas no mesmo servidor
+- `finge.js` e `servidor/finge.js`: Finge Costume, dedução em tempo real; o servidor move os figurantes e as pessoas e só manda posições, sem dizer quem é quem
 - `qr.js`: gerador de QR Code em JavaScript puro (modo byte, correção M, versões 1 a 9), sem biblioteca de fora. A sala mostra o QR do próprio convite; quem aponta a câmera cai no site já com o código e, se o aparelho já souber o nome, entra sem tocar em nada
 - `casos/`: imagens e áudios das provas
 - `ferramentas/marca.py`: desenha o ícone do app, o favicon e a imagem de preview (`og.png`)
