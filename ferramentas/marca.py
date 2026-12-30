@@ -51,7 +51,7 @@ def og():
     .carta span{{font-family:G;font-size:38px;line-height:1.08}}
     .carta:first-child span{{margin-right:46px}}
     </style><div class="tudo"><div>{icone}<h1>Mesa da Turma</h1>
-      <p>36 jogos de festa e 10 casos de investigação. Cada um no seu celular.</p></div>
+      <p>37 jogos de festa e 10 casos de investigação. Cada um no seu celular.</p></div>
       <div class="pilha">{carta(-12,'Caso da Vez','#fffaf0',-104,-30)}{carta(7,'Letra Quente','#ffc928',70,34)}</div></div>
     <div class="pe">mesadaturma.vercel.app</div>'''
     p = pathlib.Path('/tmp/_og.html'); p.write_text(html)
